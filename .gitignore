@@ -7,3 +7,4 @@ coverage/
 __pycache__/
 dist/
 _site/
+.taste-skill/

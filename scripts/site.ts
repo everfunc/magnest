@@ -9,38 +9,57 @@ const BLOB = "https://github.com/everfunc/magnest/blob/main/";
 
 /** GitHub's heading anchor: lowercase, drop punctuation, spaces to dashes. */
 export const slug = (text: string) =>
-  text.toLowerCase().replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, "").replace(/[^\p{L}\p{N}\s-]/gu, "")
+  text.toLowerCase().replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, "").replace(/[^\p{L}\p{N}\s_-]/gu, "")
     .trim().replace(/\s/g, "-");
 
 /** README → docs HTML: anchors on headings, repo files linked on GitHub. */
 export function docsHtml(readme: string): string {
   const html = marked.parse(readme, { gfm: true, async: false }) as string;
+  const seen = new Map<string, number>();
   return html
-    .replace(/<h([1-6])>(.*?)<\/h\1>/g, (_, n, inner) => `<h${n} id="${slug(inner)}">${inner}</h${n}>`)
+    .replace(/<h([1-6])>(.*?)<\/h\1>/g, (_, n, inner) => {
+      // GitHub suffixes repeated headings: x, x-1, x-2
+      const base = slug(inner);
+      const n2 = seen.get(base) ?? 0;
+      seen.set(base, n2 + 1);
+      return `<h${n} id="${n2 ? `${base}-${n2}` : base}">${inner}</h${n}>`;
+    })
     .replace(
       /href="(?!https?:|#|mailto:)([^"]+\.(?:md|json|ts|yml|py)|LICENSE)"/g,
       (_, p) => `href="${BLOB}${p}"`,
     );
 }
 
-const DOCS_CSS = `
-  .doc { max-width: 66ch; margin: 56px auto 0; }
-  .doc > h1 { font-size: 36px; letter-spacing: -0.02em; margin: 0 0 8px; }
-  .doc > .lede { color: var(--dim); margin: 0 0 8px; }
-  .doc h1, .doc h2, .doc h3 { color: var(--white); scroll-margin-top: 72px; }
-  .doc h2 { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); }
-  .doc img { max-width: 100%; height: auto; }
-  .doc table { border-collapse: collapse; display: block; overflow-x: auto; margin: 16px 0; font-size: 14px; }
-  .doc th, .doc td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
-  .doc th { background: var(--panel); }
-  .doc blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--indigo); color: var(--dim); }
-`;
+/** Pictures set between chapters: before the chapter with this id. */
+const PLATES: Record<string, string> = {
+  "a-card":
+    `<figure class="plate"><img src="img/wormianum-shelves.jpg" width="640" height="440" alt="Shelves in an engraved cabinet of curiosities, each labelled: Conchiliata, Varia, Animalium partes"><figcaption>Labelled shelves in Ole Worm's cabinet, 1655.</figcaption></figure>`,
+  "tags-two-tiers-always-with-evidence":
+    `<figure class="plate"><img src="img/museum-wormianum-1655.jpg" width="1400" height="1167" alt="Engraving of a room crowded with collected objects, shells, bones, a stuffed bear, every shelf labelled"><figcaption>Ole Worm's cabinet of curiosities, 1655: everything he found, sorted and labelled.</figcaption></figure>`,
+  "safety-by-default":
+    `<figure class="plate"><img src="img/nest-tree-1921.jpg" width="1400" height="955" alt="A large magpie nest of sticks in a bare tree above a ploughed field"><figcaption>A magpie's nest above a field, Sweden, 19 April 1921.</figcaption></figure>`,
+};
+
+/** Docs HTML in chapters (one section per h2), with pictures between some, and the contents list. */
+export function chapters(html: string): { toc: string; doc: string } {
+  const parts = html.split(/(?=<h2 id=")/);
+  const toc: string[] = [];
+  const doc = parts.map((p) => {
+    const m = /^<h2 id="([^"]+)">(.*?)<\/h2>/.exec(p);
+    if (!m) return p;
+    toc.push(`<li><a href="#${m[1]}">${m[2].replace(/<[^>]+>/g, "")}</a></li>`);
+    return `${PLATES[m[1]] ?? ""}<section aria-labelledby="${m[1]}">${p}</section>`;
+  }).join("");
+  return { toc: toc.join(""), doc };
+}
+
+const stripEmoji = (s: string) => s.replace(/\p{Extended_Pictographic}\uFE0F?\s?/gu, "");
 
 function page(layout: string, o: { title: string; content: string; css?: string; active: "home" | "docs" }) {
-  return layout.replace("{{title}}", o.title).replace("{{css}}", o.css ?? "")
-    .replace("{{nav-home}}", o.active === "home" ? 'aria-current="page"' : "")
-    .replace("{{nav-docs}}", o.active === "docs" ? 'aria-current="page"' : "")
-    .replace("{{content}}", o.content);
+  return layout.replace("{{title}}", () => o.title).replace("{{css}}", () => o.css ?? "")
+    .replace("{{nav-home}}", () => o.active === "home" ? 'aria-current="page"' : "")
+    .replace("{{nav-docs}}", () => o.active === "docs" ? 'aria-current="page"' : "")
+    .replace("{{content}}", () => o.content);
 }
 
 export async function build(out: string) {
@@ -65,19 +84,14 @@ export async function build(out: string) {
     /^<div align="center">[\s\S]*?<\/div>\s*---\s*/,
     "",
   );
-  const docs =
-    `<h1>Documentation</h1>\n<p class="lede">Everything in the README, from why magnest exists to how it is built.</p>\n${
-      docsHtml(readme)
-    }`;
+  const { toc, doc } = chapters(docsHtml(stripEmoji(readme)));
+  const docsPage = (await Deno.readTextFile(join(ROOT, "site/docs.html")))
+    .replace("{{toc}}", () => toc).replace("{{doc}}", () => doc);
   await Deno.writeTextFile(
     join(out, "docs.html"),
-    page(layout, {
-      title: "magnest docs",
-      content: `<article class="doc">${docs}</article>`,
-      css: DOCS_CSS,
-      active: "docs",
-    }),
+    page(layout, { title: "magnest docs", content: docsPage, active: "docs" }),
   );
+  await copy(join(ROOT, "site/img"), join(out, "img"), { overwrite: true });
   await Deno.writeTextFile(join(out, ".nojekyll"), "");
 }
 
