@@ -130,3 +130,13 @@ Deno.test("doctor warns when magnest is not on PATH and says how to fix it", asy
   assert(out.includes("WARN magnest: not on PATH"), out);
   assert(out.includes(">> ~/.zshrc"), out);
 });
+
+Deno.test("--help lays out the command list for the terminal width", async () => {
+  const s = await sandbox();
+  await run(["--help"], { ...s.env, COLUMNS: "50" }, s.home, s.print);
+  // deno-lint-ignore no-control-regex
+  const widest = Math.max(
+    ...s.lines.join("\n").replace(/\x1b\[[0-9;]*m/g, "").split("\n").map((l) => [...l].length),
+  );
+  assert(widest <= 50, `${widest}`);
+});

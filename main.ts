@@ -14,6 +14,7 @@ import { type HubConfig, loadHubConfig } from "./src/hubconfig.ts";
 import { writeSchema } from "./src/schema.ts";
 import { validateHub } from "./src/validate.ts";
 import { banner, bannerOpts } from "./src/banner.ts";
+import { usage } from "./src/usage.ts";
 import { moveEntry } from "./src/move.ts";
 import { cloneRepo, readRegistry, removeRepo, reposDir, tagRepos } from "./src/repos.ts";
 import { findCards, formatShown } from "./src/show.ts";
@@ -25,28 +26,7 @@ type Print = (...a: unknown[]) => void;
 const TEMPLATES = join(dirname(fromFileUrl(import.meta.url)), "templates");
 const LOG_DAYS = 30;
 
-export const USAGE = `magnest — collect, catalog and look up scattered references
-
-  magnest init [dir] [--name <name>] [--obsidian]
-                                          create (or adopt) a hub; never overwrites files;
-                                          --obsidian adds Bases views and .obsidian/ ignores
-  magnest show <name> [--json]             find a card in every hub: path, summary, walkthrough, clone
-  magnest where [--all]                    print the active hub (or all registered hubs as JSON)
-  magnest doctor                           check config, sources, tokens, filters
-  magnest config                           print the active hub config as JSON
-  magnest collect [--dry-run]              read every source into the queue
-  magnest queue next <n> [--source <label-prefix>] | done <canonical...> | drop <canonical...> --reason <r> | add <url> [--note <t>]
-  magnest validate | schema                check cards against the hub schema | rewrite _schema.json
-  magnest move <canonical> --to <hub>      move a card or queued item to another hub
-  magnest clone <owner/repo|url> [--depth <n>]   clone or update a repo for deep reads, then tag it
-  magnest tag [<owner/repo>... | --all] [--dry-run]  re-score tags from a clone (evidence + scores)
-  magnest repos [--stale <days>] [--json] | repos rm <owner/repo>   list clones | delete one (card stays)
-  magnest key [--check]                    paste the decision-model key once (stored in the Keychain) | test it
-  magnest calibrate                        decision-model tags vs your hand-set domains (precision/recall)
-  magnest install-skills [--claude] [--codex] [--copy]
-  magnest install-schedule [--uninstall] [--hour <0-23>]
-
-Global: --hub <dir> (else $MAGNEST_HUB, else default_hub in ~/.config/magnest/config.yaml, else cwd).`;
+const USAGE = usage();
 
 async function exists(p: string) {
   return await Deno.stat(p).then(() => true, () => false);
@@ -231,7 +211,8 @@ export async function run(
     try {
       cols = tty ? Deno.consoleSize().columns : undefined;
     } catch { /* no size on this terminal: COLUMNS or 80 */ }
-    print(`${banner(bannerOpts(env, tty, cols))}\n${USAGE}`);
+    const o = bannerOpts(env, tty, cols);
+    print(`${banner(o)}\n${usage(o.columns)}`);
     return cmd || args.help ? 0 : 1;
   }
   try {
