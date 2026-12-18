@@ -4,3 +4,4 @@
 coverage/
 .superpowers/
 .omc/
+__pycache__/

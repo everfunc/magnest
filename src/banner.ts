@@ -115,10 +115,10 @@ function sgr(mode: ColorMode, fg?: string, bg?: string): string {
 export function render(g: Grid, mode: ColorMode): string[] {
   const lines: string[] = [];
   for (let y = 0; y < g.length; y += 2) {
-    let out = "", last = "";
+    let out = "", fgNow = "", bgNow = "";
     for (let x = 0; x < g[0].length; x++) {
       const t = g[y][x], b = g[y + 1]?.[x] ?? ".";
-      const [ch, fg, bg] = t === "." && b === "."
+      let [ch, fg, bg] = t === "." && b === "."
         ? [" ", "", ""]
         : b === "."
         ? ["▀", PALETTE[t], ""]
@@ -127,15 +127,15 @@ export function render(g: Grid, mode: ColorMode): string[] {
         : t === b || mode === "none"
         ? ["█", PALETTE[t], ""]
         : ["▀", PALETTE[t], PALETTE[b]];
-      if (mode === "none") {
-        out += ch;
-        continue;
+      if (mode !== "none") {
+        if (bg && fg !== fgNow && bg === fgNow) [ch, fg, bg] = ["▄", bg, fg]; // same pixels, fewer codes
+        if (bgNow && !bg) out += "\x1b[49m", bgNow = ""; // a background never leaks into the next cell
+        if (ch !== " " && fg !== fgNow) out += sgr(mode, fg), fgNow = fg;
+        if (bg && bg !== bgNow) out += sgr(mode, undefined, bg), bgNow = bg;
       }
-      const code = ch === " " ? "\x1b[0m" : "\x1b[0m" + sgr(mode, fg, bg || undefined);
-      if (code !== last) out += code, last = code;
       out += ch;
     }
-    out = out.replace(/(\x1b\[0m)?\s+$/, "");
+    out = out.trimEnd();
     lines.push(mode === "none" ? out : out + "\x1b[0m");
   }
   return lines;
@@ -145,27 +145,32 @@ const TAGLINE = "collect · catalog · look up";
 
 /** Full scene from 76 columns, wordmark from 41, one line below that; plain blocks without colour. */
 export function banner(o: BannerOpts): string {
-  if (o.color === "none" || (o.columns >= 41 && o.columns < 76)) {
+  if (o.columns < 41) {
+    const line = `magnest  ${TAGLINE}`.slice(0, Math.max(7, o.columns - 2)).trimEnd();
+    return o.color === "none" ? `◆ ${line}` : `${sgr(o.color, PALETTE["1"])}◆\x1b[0m ${line}`;
+  }
+  if (o.color === "none" || o.columns < 76) {
     const g = blank(41, 6);
     wordmark(g, 0, 0);
     return render(g, o.color).join("\n");
   }
-  if (o.columns < 41) return `${sgr(o.color, PALETTE["1"])}◆\x1b[0m magnest  ${TAGLINE}`;
   const lines = render(scene(), o.color);
   const row = 7; // text row beside the top sediment layer
   lines[row] += " ".repeat(35 - visibleLength(lines[row])) + TAGLINE + "\x1b[0m";
   return lines.join("\n");
 }
 
+// deno-lint-ignore no-control-regex
 const visibleLength = (s: string) => [...s.replace(/\x1b\[[0-9;]*m/g, "")].length;
 
-/** Colour from NO_COLOR / FORCE_COLOR / TTY, depth from COLORTERM, width from the terminal or COLUMNS. */
+/** Colour from NO_COLOR / FORCE_COLOR / TERM / TTY, depth from FORCE_COLOR=3 or COLORTERM, width from the terminal or COLUMNS. */
 export function bannerOpts(env: Env, isTTY: boolean, columns: number | undefined): BannerOpts {
   const force = env.FORCE_COLOR;
-  const on = env.NO_COLOR ? false : force !== undefined && force !== "" ? force !== "0" : isTTY;
-  const deep = /^(truecolor|24bit)$/i.test(env.COLORTERM ?? "");
+  const forced = force === undefined ? undefined : !/^(0|false)$/i.test(force);
+  const on = env.NO_COLOR ? false : forced ?? (isTTY && env.TERM !== "dumb");
+  const deep = force === "3" || /^(truecolor|24bit)$/i.test(env.COLORTERM ?? "");
   return {
     color: on ? (deep ? "truecolor" : "256") : "none",
-    columns: columns ?? (Number(env.COLUMNS) || 80),
+    columns: columns && columns > 0 ? columns : Number(env.COLUMNS) || 80,
   };
 }

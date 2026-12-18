@@ -2,6 +2,7 @@ import { assert, assertEquals } from "@std/assert";
 import { banner, bannerOpts } from "./banner.ts";
 
 const ESC = "\x1b[";
+// deno-lint-ignore no-control-regex
 const visible = (s: string) => s.replace(/\x1b\[[0-9;]*m/g, "");
 const width = (s: string) => Math.max(...s.split("\n").map((l) => [...visible(l)].length));
 
@@ -63,4 +64,30 @@ Deno.test("plain wordmark keeps full blocks where the gradient changes colour", 
     banner({ color: "none", columns: 120 }).split("\n")[0],
     "█▄ ▄█ ▄▀▀▀▄ ▄▀▀▀▀ █▄  █ █▀▀▀▀ ▄▀▀▀▀ ▀▀█▀▀",
   );
+});
+
+Deno.test("no colour on a narrow terminal still gets one short line", () => {
+  const b = banner({ color: "none", columns: 30 });
+  assertEquals(b.split("\n").length, 1);
+  assert(!b.includes(ESC));
+  assert(width(b) <= 30);
+});
+
+Deno.test("one-line banner never wraps", () => {
+  for (const columns of [12, 30, 40]) {
+    assert(width(banner({ color: "256", columns })) <= columns, `${columns}`);
+  }
+});
+
+Deno.test("bannerOpts: zero width is unknown, dumb terminals and empty FORCE_COLOR", () => {
+  assertEquals(bannerOpts({ COLUMNS: "90" }, true, 0).columns, 90);
+  assertEquals(bannerOpts({ TERM: "dumb" }, true, 100).color, "none");
+  assertEquals(bannerOpts({ FORCE_COLOR: "" }, false, 100).color, "256"); // empty FORCE_COLOR forces on (supports-color)
+  assertEquals(bannerOpts({ FORCE_COLOR: "false" }, true, 100).color, "none");
+  assertEquals(bannerOpts({ FORCE_COLOR: "3" }, false, 100).color, "truecolor");
+});
+
+Deno.test("colour codes change only when the colour does", () => {
+  const sediment = banner({ color: "truecolor", columns: 100 }).split("\n")[8];
+  assert(sediment.length < 900, `${sediment.length} bytes`);
 });

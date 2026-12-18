@@ -189,7 +189,11 @@ export async function run(
   const [cmd, sub, ...rest] = args._.map(String);
   if (!cmd || args.help) {
     const tty = Deno.stdout.isTerminal();
-    print(`${banner(bannerOpts(env, tty, tty ? Deno.consoleSize().columns : undefined))}\n${USAGE}`);
+    let cols: number | undefined;
+    try {
+      cols = tty ? Deno.consoleSize().columns : undefined;
+    } catch { /* no size on this terminal: COLUMNS or 80 */ }
+    print(`${banner(bannerOpts(env, tty, cols))}\n${USAGE}`);
     return cmd || args.help ? 0 : 1;
   }
   try {

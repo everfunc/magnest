@@ -57,7 +57,7 @@ def read_cast(path):
         if ev[1] != "o":
             continue
         data = held + ev[2]
-        cut = re.search(r"\x1b[^A-Za-z]*$", data)  # an escape split across two events: finish it next time
+        cut = re.search(r"\x1b(\[[0-9;?]*)?$", data)  # an escape split across two events: finish it next time
         held, data = (data[cut.start():], data[:cut.start()]) if cut else ("", data)
         for part in re.split(r"(\x1b\[[0-9;]*m)", data):
             if re.fullmatch(r"\x1b\[[0-9;]*m", part):  # colour: keep; cursor moves fall to ANSI.sub below
@@ -80,8 +80,14 @@ def read_cast(path):
 SGR = re.compile(r"\x1b\[([0-9;]*)m")
 
 
+BASIC = ["#000000", "#cd0000", "#00cd00", "#cdcd00", "#0000ee", "#cd00cd", "#00cdcd", "#e5e5e5",
+         "#7f7f7f", "#ff0000", "#00ff00", "#ffff00", "#5c5cff", "#ff00ff", "#00ffff", "#ffffff"]
+
+
 def xterm(n):
     """xterm-256 index → hex."""
+    if n < 16:
+        return BASIC[n]
     if n >= 232:
         v = 8 + (n - 232) * 10
         return f"#{v:02x}{v:02x}{v:02x}"
@@ -99,16 +105,23 @@ def cells(raw):
         p = [int(x) for x in m.group(1).split(";") if x] or [0]
         i = 0
         while i < len(p):
-            if p[i] == 0:
+            c, k = None, p[i]
+            if k == 0:
                 fg = bg = None
-            elif p[i] in (38, 48) and p[i + 1] == 2:
-                c = "#%02x%02x%02x" % tuple(p[i + 2:i + 5])
-                fg, bg = (c, bg) if p[i] == 38 else (fg, c)
-                i += 4
-            elif p[i] in (38, 48) and p[i + 1] == 5:
-                c = xterm(p[i + 2])
-                fg, bg = (c, bg) if p[i] == 38 else (fg, c)
-                i += 2
+            elif k == 39:
+                fg = None
+            elif k == 49:
+                bg = None
+            elif 30 <= k <= 37 or 90 <= k <= 97:
+                fg = BASIC[k - 30 if k < 90 else k - 82]
+            elif 40 <= k <= 47 or 100 <= k <= 107:
+                bg = BASIC[k - 40 if k < 100 else k - 92]
+            elif k in (38, 48) and p[i + 1:i + 2] == [2] and len(p) >= i + 5:
+                c, i = "#%02x%02x%02x" % tuple(p[i + 2:i + 5]), i + 4
+            elif k in (38, 48) and p[i + 1:i + 2] == [5] and len(p) >= i + 3:
+                c, i = xterm(p[i + 2]), i + 2
+            if c:
+                fg, bg = (c, bg) if k == 38 else (fg, c)
             i += 1
     return out
 
@@ -253,7 +266,9 @@ def check():
     c = cells("\x1b[38;2;47;211;193m\x1b[48;2;37;87;201m▀\x1b[0m \x1b[38;5;45m▄\x1b[0mok")
     assert c[0] == ("▀", "#2fd3c1", "#2557c9"), c[0]
     assert c[1] == (" ", None, None) and c[2] == ("▄", "#00d7ff", None) and c[3] == ("o", None, None), c
-    assert xterm(232) == "#080808" and xterm(16) == "#000000"
+    assert xterm(232) == "#080808" and xterm(16) == "#000000" and xterm(1) == "#cd0000"
+    assert cells("\x1b[31m\x1b[44mx\x1b[39my\x1b[49mz\x1b[38mq") == [
+        ("x", "#cd0000", "#0000ee"), ("y", None, "#0000ee"), ("z", None, None), ("q", None, None)]
     assert read_cast_text("\x1b[0G\x1b[2K\x1b[38;2;1;2;3m▀\x1b[0m\n") == "\x1b[38;2;1;2;3m▀\x1b[0m"
     assert 'fill="#2fd3c1"' in pixel_row("\x1b[38;2;47;211;193m█\x1b[0m tag", 0, 17)
     print("ok")
