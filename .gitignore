@@ -6,3 +6,4 @@ coverage/
 .omc/
 __pycache__/
 .DS_Store
+dist/

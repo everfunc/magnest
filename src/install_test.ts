@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { installSkills, launchdPlist, pathCheck, scheduleLabel, systemdUnits } from "./install.ts";
+import { installSkills, launchdPlist, pathCheck, scheduleLabel, selfExec, systemdUnits } from "./install.ts";
 import type { HubConfig } from "./hubconfig.ts";
 
 async function repoWithSkills() {
@@ -131,4 +131,17 @@ Deno.test("pathCheck says which line to add for the user's shell", async () => {
     DENO_INSTALL_ROOT: "/opt/deno",
   });
   assert(root.msg.includes('export PATH="/opt/deno/bin:$PATH"'), root.msg);
+});
+
+Deno.test("selfExec runs main.ts from source, the binary itself when compiled", () => {
+  const src = selfExec("/x/deno", false);
+  assertEquals([src[0], src[1], src[2]], ["/x/deno", "run", "-A"]);
+  assert(src[3].endsWith("main.ts"));
+  assertEquals(selfExec("/opt/m/node_modules/@everfunc/magnest-darwin-arm64/bin/magnest", true), [
+    "/opt/m/node_modules/@everfunc/magnest-darwin-arm64/bin/magnest",
+  ]);
+  // Homebrew: the Cellar path changes on upgrade, the prefix bin link does not
+  assertEquals(selfExec("/opt/homebrew/Cellar/magnest/0.1.0/bin/magnest", true), [
+    "/opt/homebrew/bin/magnest",
+  ]);
 });

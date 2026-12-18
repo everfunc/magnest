@@ -14,5 +14,6 @@
     "lookup",
     "walkthrough",
     "knowledge"
-  ]
+  ],
+  "license": "MIT"
 }
