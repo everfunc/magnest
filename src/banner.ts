@@ -28,18 +28,18 @@ export const PALETTE: Record<string, string> = {
 
 export const MAGPIE = [
   "........................KKK.....",
-  "......................KKKKKKK...",
-  ".....................KKKKKKKKKK.",
-  "....................KKKKKK......",
-  "...................KKKKKK.......",
-  "............KKKKKKKKKKKWW.......",
-  "..........WWWWWKKKKKKKWWW.......",
-  "........BBWWWWWBBKKKWWWWW.......",
-  "......TTBBBBBBBBBBKKWWWWW.......",
-  "....GGTTBBBBBBBBBKKKWWWW........",
-  "..GGGT...........KKKKK..........",
-  "PGG...............K..K..........",
-  "P.................K..K..........",
+  ".......................KKKKKK...",
+  "......................KKKKK.....",
+  ".....................KKKKK......",
+  "...................WWKKKKK......",
+  ".................WWWWWKKKKW.....",
+  "...............BBWWWWKKKWWW.....",
+  ".............BBBBBBBKKKWWWW.....",
+  "...........TTBBBBBBBKKWWWW......",
+  ".........GGTT.BBBBBKKKWWW.......",
+  ".......GGGT........KKKK.........",
+  ".....GGG...........K..K.........",
+  "..PGGG.............K..K.........",
 ];
 
 const FONT: Record<string, string[]> = {
