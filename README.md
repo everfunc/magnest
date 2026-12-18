@@ -10,7 +10,7 @@ that Claude Code and Codex search mid-task, plus shallow clones of the repos wor
 <p>
 <img alt="Deno 2" src="https://img.shields.io/badge/Deno-2.x-000000?style=for-the-badge&logo=deno&logoColor=white">
 <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
-<img alt="Tests" src="https://img.shields.io/badge/tests-158%20passing-2ea44f?style=for-the-badge&logo=checkmarx&logoColor=white">
+<img alt="Tests" src="https://img.shields.io/badge/tests-163%20passing-2ea44f?style=for-the-badge&logo=checkmarx&logoColor=white">
 </p>
 <p>
 <img alt="Claude Code" src="https://img.shields.io/badge/Claude%20Code-skills-D97757?style=flat-square&logo=anthropic&logoColor=white">
@@ -97,8 +97,10 @@ Three takeaways from the walkthrough report, which `magnest-repo-walkthrough` wr
 
 ## Quickstart
 
-Needs [Deno](https://deno.com) 2.x and `git`; [`gh`](https://cli.github.com) for GitHub stars and repo
-metadata; `pdftotext` (poppler) optional, for searchable PDFs.
+Every [release](https://github.com/everfunc/magnest/releases) carries prebuilt binaries for macOS, Linux and
+Windows (no Deno needed): unpack, put `magnest` on your PATH. From source, you need [Deno](https://deno.com)
+2.x and `git`; [`gh`](https://cli.github.com) for GitHub stars and repo metadata; `pdftotext` (poppler)
+optional, for searchable PDFs.
 
 ```bash
 git clone <this repo> ~/src/magnest
@@ -352,3 +354,9 @@ Adding a source type: `src/sources/<type>.ts`, a case in `src/sources/registry.t
 The mark (terminal banner, `assets/logo.svg`, `assets/logo.png`, `assets/banner.svg`) is one pixel grid in
 `src/banner.ts`: edit `MAGPIE` or `PALETTE`, then `deno run -A assets/logo.ts`. The README demo is a real
 recording: `python3 assets/terminal.py --record` (needs asciinema 3), then `python3 assets/terminal.py`.
+
+Releases: see [RELEASING.md](RELEASING.md).
+
+## License
+
+[MIT](LICENSE)

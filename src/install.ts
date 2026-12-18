@@ -66,11 +66,18 @@ export async function installSkillsCmd(
   const done = await installSkills(
     REPO,
     targets.length ? targets : ["claude", "codex"],
-    !!args.copy,
+    !!args.copy || Deno.build.standalone, // a compiled binary's skills live in a temp dir: copy, never link
     env.HOME ?? "",
   );
   for (const d of done) print(`installed ${d}`);
   return 0;
+}
+
+/** argv that runs this magnest: deno + main.ts from source, else the compiled binary (via the stable Homebrew link). */
+export function selfExec(execPath = Deno.execPath(), standalone = Deno.build.standalone): string[] {
+  if (!standalone) return [execPath, "run", "-A", join(REPO, "main.ts")];
+  const brew = /^(.*)\/Cellar\/[^/]+\/[^/]+\/bin\/([^/]+)$/.exec(execPath);
+  return [brew ? `${brew[1]}/bin/${brew[2]}` : execPath];
 }
 
 export const scheduleLabel = (cfg: HubConfig) => `dev.magnest.${cfg.name}`;
@@ -140,7 +147,7 @@ export async function installScheduleCmd(
   if (!Number.isInteger(hour) || hour < 0 || hour > 23) throw new Error("--hour must be 0-23");
   const label = scheduleLabel(cfg);
   const home = env.HOME ?? "";
-  const exec = [Deno.execPath(), "run", "-A", join(REPO, "main.ts"), "collect"];
+  const exec = [...selfExec(), "collect"];
   if (Deno.build.os === "linux") {
     const { service, timer } = systemdUnits({ name: cfg.name, hub, hour, exec });
     print(`# ~/.config/systemd/user/magnest-${cfg.name}.service\n${service}`);
