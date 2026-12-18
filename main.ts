@@ -118,6 +118,8 @@ async function doctor(hub: string, cfg: HubConfig, env: Env, run: Runner, print:
     );
   }
   for (const [n, ok, m] of rows) print(`${ok ? "OK  " : "FAIL"} ${n}: ${m}`);
+  const onPath = await (await import("./src/install.ts")).pathCheck(env);
+  print(`${onPath.ok ? "OK  " : "WARN"} magnest: ${onPath.msg}`);
   return rows.every((r) => r[1]) ? 0 : 1;
 }
 

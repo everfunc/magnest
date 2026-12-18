@@ -117,3 +117,16 @@ Deno.test("show searches every registered hub; --json, ambiguity and misses", as
   assertEquals(await run(["show", "zzz"], s.env, s.home, s.print), 1);
   assertEquals(await run(["show"], s.env, s.home, s.print), 1);
 });
+
+Deno.test("doctor warns when magnest is not on PATH and says how to fix it", async () => {
+  const s = await sandbox();
+  const hub = join(s.home, "refs");
+  await run(["init", hub], s.env, s.home, s.print);
+  s.env.PATH = "/nowhere";
+  s.env.SHELL = "/bin/zsh";
+  s.lines.length = 0;
+  await run(["doctor"], s.env, s.home, s.print);
+  const out = s.lines.join("\n");
+  assert(out.includes("WARN magnest: not on PATH"), out);
+  assert(out.includes(">> ~/.zshrc"), out);
+});

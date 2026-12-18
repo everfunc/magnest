@@ -10,7 +10,7 @@ that Claude Code and Codex search mid-task, plus shallow clones of the repos wor
 <p>
 <img alt="Deno 2" src="https://img.shields.io/badge/Deno-2.x-000000?style=for-the-badge&logo=deno&logoColor=white">
 <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
-<img alt="Tests" src="https://img.shields.io/badge/tests-144%20passing-2ea44f?style=for-the-badge&logo=checkmarx&logoColor=white">
+<img alt="Tests" src="https://img.shields.io/badge/tests-150%20passing-2ea44f?style=for-the-badge&logo=checkmarx&logoColor=white">
 </p>
 <p>
 <img alt="Claude Code" src="https://img.shields.io/badge/Claude%20Code-skills-D97757?style=flat-square&logo=anthropic&logoColor=white">
@@ -104,15 +104,25 @@ metadata; `pdftotext` (poppler) optional, for searchable PDFs.
 git clone <this repo> ~/src/magnest
 deno install -g -A -n magnest --config ~/src/magnest/deno.json ~/src/magnest/main.ts
 ln -sf ~/.deno/bin/magnest ~/.deno/bin/mgn   # optional short alias
+magnest --help                 # "command not found"? see below
 
 magnest init ~/refs            # create the hub, register it as default
 $EDITOR ~/refs/magnest.yaml    # add your sources
-magnest doctor                 # check sources, tokens and the internal filter
+magnest doctor                 # check sources, tokens, the internal filter and PATH
 magnest collect --dry-run      # preview what gets queued and what gets filtered
 magnest collect
 magnest install-skills --codex # Codex (~/.agents/skills); Claude Code: use the plugin below
 magnest install-schedule       # daily collect (launchd; prints a systemd timer on Linux)
 ```
+
+**`magnest: command not found`.** `deno install -g` puts commands in `~/.deno/bin`. Deno's own installer adds
+that folder to your PATH; Homebrew, mise and asdf do not. Add it once, then open a new terminal:
+
+```bash
+echo 'export PATH="$HOME/.deno/bin:$PATH"' >> ~/.zshrc   # bash: ~/.bashrc · fish: fish_add_path $HOME/.deno/bin
+```
+
+`~/.deno/bin/magnest doctor` prints the same line for your shell.
 
 In Claude Code, install the skills as a plugin (they show as `magnest:catalog`, `magnest:lookup`,
 `magnest:repo-walkthrough` and update with the repo):
