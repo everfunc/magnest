@@ -1,21 +1,18 @@
 <style>
-  .hero { padding: 72px 0 40px; text-align: center; }
-  .hero img { width: min(760px, 100%); height: auto; }
-  .hero h1 { font: 600 clamp(26px, 4vw, 40px)/1.15 var(--sans); letter-spacing: -0.02em; color: var(--white); margin: 32px auto 12px; max-width: 22ch; text-wrap: balance; }
+  .hero { padding: 0 0 40px; text-align: center; }
+  .hero h1 { font: 600 clamp(30px, 4.4vw, 50px)/1.1 var(--serif); letter-spacing: -0.02em; color: var(--strong); margin: -120px auto 14px; max-width: 22ch; position: relative; text-wrap: balance; }
   .hero p { color: var(--dim); max-width: 60ch; margin: 0 auto; text-wrap: pretty; }
   .cta { display: flex; gap: 12px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
   .cta a { padding: 10px 18px; border-radius: var(--radius); text-decoration: none; font-weight: 600; font-size: 15px;
     transition-property: scale, background-color, border-color, color; transition-duration: 150ms; }
   .cta a:active { scale: 0.96; }
-  .cta .primary { background: var(--teal); color: #04201c; }
-  .cta .primary:hover { background: var(--white); }
+  .cta .primary { background: var(--accent); color: var(--on-accent); }
+  .cta .primary:hover { background: var(--strong); }
   .cta .ghost { border: 1px solid var(--line); color: var(--text); }
-  .cta .ghost:hover { border-color: var(--dim); color: var(--white); }
+  .cta .ghost:hover { border-color: var(--dim); color: var(--strong); }
   section { margin-top: 88px; }
-  h2 { display: flex; align-items: center; gap: 10px; font: 600 13px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin: 0 0 8px; }
-  h2::before { content: ""; width: 8px; height: 8px; background: var(--sediment); background-size: 300% 100%; background-position: var(--strata, 0) 0; }
-  #install h2 { --strata: 0%; } .demo h2 { --strata: 50%; } .how h2 { --strata: 100%; }
-  h3 { color: var(--white); font-size: 22px; margin: 0 0 20px; font-weight: 600; text-wrap: balance; }
+  h2 { font-size: clamp(28px, 3.4vw, 36px); letter-spacing: -0.01em; color: var(--strong); margin: 0 0 6px; font-weight: 600; text-wrap: balance; }
+  .sub { color: var(--dim); font-size: 19px; margin: 0 0 24px; text-wrap: pretty; }
   .install { display: grid; gap: 12px; }
   .install .row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; align-items: center; }
   .install .row span { color: var(--dim); font-size: 14px; }
@@ -26,24 +23,23 @@
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .step { background: var(--panel); border-radius: var(--radius); padding: 20px; box-shadow: inset 0 2px 0 var(--c, var(--teal)); }
   .step:nth-child(2) { --c: var(--blue); } .step:nth-child(3) { --c: var(--indigo); }
-  .step b { display: block; font: 600 14px var(--mono); color: var(--white); margin-bottom: 6px; }
-  .step b i { font-style: normal; color: var(--dim); margin-right: 8px; }
-  .step p { margin: 0; color: var(--dim); font-size: 15px; }
+  .step b { display: block; font-size: 19px; font-weight: 600; color: var(--strong); margin-bottom: 6px; }
+  .step p { margin: 0; color: var(--text); font-size: 16px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
-  .two p { color: var(--dim); margin-top: 0; }
+  .two p:not(.sub) { color: var(--text); margin-top: 0; }
   ul.plain { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-  ul.plain li { padding-left: 20px; position: relative; color: var(--dim); }
+  ul.plain li { padding-left: 20px; position: relative; color: var(--text); }
   ul.plain li::before { content: ""; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; background: var(--indigo); }
   ul.plain li b { color: var(--text); font-weight: 600; }
   @media (max-width: 760px) {
     .steps, .two { grid-template-columns: 1fr; }
     .install .row { grid-template-columns: 1fr; gap: 4px; }
-    .hero { padding-top: 40px; }
+    .hero h1 { margin-top: -64px; }
   }
 </style>
 
 <div class="hero">
-  <img class="pixel" src="assets/banner-clear.svg" alt="magnest: a pixel magpie perched on layers of sediment beside the MAGNEST wordmark">
+  <div class="sky-band" aria-hidden="true"><canvas class="sky"></canvas></div>
   <h1>Scattered references settle into cards you, and your agents, can use.</h1>
   <p>Bookmarks, GitHub stars, links shared from your phone, local repos and files become one folder of Markdown
     cards. Claude Code and Codex search them mid-task; the repos worth it get a full walkthrough.</p>
@@ -55,7 +51,7 @@
 
 <section id="install">
   <h2>Install</h2>
-  <h3>One command, no runtime to set up.</h3>
+  <p class="sub">One command, no runtime to set up.</p>
   <div class="install">
     <div class="row"><span>Homebrew</span><pre><code>brew install everfunc/tap/magnest</code></pre></div>
     <div class="row"><span>npm · pnpm · bun</span><pre><code>npm install -g @everfunc/magnest      # or: bunx @everfunc/magnest</code></pre></div>
@@ -69,19 +65,19 @@
 
 <section class="demo">
   <h2>In a terminal</h2>
-  <h3>Clone, tag with evidence, validate.</h3>
+  <p class="sub">Clone, tag with evidence, validate.</p>
   <img src="assets/terminal.svg" alt="magnest in a terminal: the pixel banner, then clone with tags, re-tag and validate">
 </section>
 
 <section class="how">
   <h2>How it works</h2>
-  <h3>Plain files in, plain files out.</h3>
+  <p class="sub">Plain files in, plain files out.</p>
   <div class="steps">
-    <div class="step"><b><i>01</i>collect</b><p>Reads every source into a queue: Chromium bookmarks, GitHub stars,
+    <div class="step"><b>Collect</b><p>Reads every source into a queue: Chromium bookmarks, GitHub stars,
       an inbox file your phone shares into, local repos and folders. Deduped by canonical URL. No AI.</p></div>
-    <div class="step"><b><i>02</i>catalog</b><p>An agent skill turns queued items into cards: one Markdown file each,
+    <div class="step"><b>Catalog</b><p>An agent skill turns queued items into cards: one Markdown file each,
       with <code>kind</code>, <code>domain</code>, <code>use</code> and a one-line summary from your hub's vocabulary.</p></div>
-    <div class="step"><b><i>03</i>look up</b><p>Mid-task your agent asks the hub first. <code>magnest show t3code</code>
+    <div class="step"><b>Look up</b><p>Mid-task your agent asks the hub first. <code>magnest show t3code</code>
       resolves a name to its card, walkthrough report and local clone in one call.</p></div>
   </div>
 </section>
@@ -90,7 +86,7 @@
   <div class="two">
     <div>
       <h2>For agents</h2>
-      <h3>Any session knows what you saved.</h3>
+      <p class="sub">Any session knows what you saved.</p>
       <p>Three skills ship as a Claude Code plugin and as plain skill folders for Codex and others:
         <code>catalog</code>, <code>lookup</code>, <code>repo-walkthrough</code>. Name a reference and the agent
         finds it; ask "is there a repo that does X?" and it searches your cards before the web.</p>
@@ -106,3 +102,4 @@
     </div>
   </div>
 </section>
+
