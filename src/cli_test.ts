@@ -94,3 +94,26 @@ Deno.test("--help honours FORCE_COLOR and COLUMNS for the banner", async () => {
   await run(["--help"], p.env, p.home, p.print);
   assert(!p.lines[0].includes("\x1b["));
 });
+
+Deno.test("show searches every registered hub; --json, ambiguity and misses", async () => {
+  const s = await sandbox();
+  const a = join(s.home, "a"), b = join(s.home, "b");
+  await run(["init", a, "--name", "a"], s.env, s.home, s.print);
+  await run(["init", b, "--name", "b"], s.env, s.home, s.print);
+  const card = (t: string) => `---\nschema: 1\nurl: https://x.dev/${t}\ntitle: ${t}\n---\n\nAbout ${t}.\n`;
+  await Deno.writeTextFile(join(a, "alpha.md"), card("alpha"));
+  await Deno.writeTextFile(join(b, "alpine.md"), card("alpine"));
+  s.lines.length = 0;
+  assertEquals(await run(["show", "alpine"], s.env, s.home, s.print), 0); // default hub is b, card in b
+  assertEquals(await run(["show", "alpha"], s.env, s.home, s.print), 0); // found in a, not the default
+  assert(s.lines.join("\n").includes(join(a, "alpha.md")));
+  s.lines.length = 0;
+  assertEquals(await run(["show", "alpha", "--json"], s.env, s.home, s.print), 0);
+  assertEquals(JSON.parse(s.lines.join("\n"))[0].summary, "About alpha.");
+  s.lines.length = 0;
+  assertEquals(await run(["show", "alp"], s.env, s.home, s.print), 2);
+  assert(s.lines.join("\n").includes("2 cards match"));
+  assertEquals(await run(["show", "alp", "--hub", a], s.env, s.home, s.print), 0); // --hub narrows
+  assertEquals(await run(["show", "zzz"], s.env, s.home, s.print), 1);
+  assertEquals(await run(["show"], s.env, s.home, s.print), 1);
+});
