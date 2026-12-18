@@ -10,7 +10,7 @@ that Claude Code and Codex search mid-task, plus shallow clones of the repos wor
 <p>
 <img alt="Deno 2" src="https://img.shields.io/badge/Deno-2.x-000000?style=for-the-badge&logo=deno&logoColor=white">
 <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
-<img alt="Tests" src="https://img.shields.io/badge/tests-133%20passing-2ea44f?style=for-the-badge&logo=checkmarx&logoColor=white">
+<img alt="Tests" src="https://img.shields.io/badge/tests-144%20passing-2ea44f?style=for-the-badge&logo=checkmarx&logoColor=white">
 </p>
 <p>
 <img alt="Claude Code" src="https://img.shields.io/badge/Claude%20Code-skills-D97757?style=flat-square&logo=anthropic&logoColor=white">
@@ -116,7 +116,22 @@ magnest install-schedule       # daily collect (launchd; prints a systemd timer 
 
 Then tell your agent **"catalog the hub"**, or just ask **"is there a repo that does X?"**
 
+### Let every agent find what you saved
+
+Skills load only when an agent thinks they apply. So that any session, in any agent, knows what "the t3code
+walkthrough" means, add one line to your global agent rules (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, or
+your tool's equivalent):
+
+```markdown
+When I name a saved reference or walkthrough ("walkthrough t3code", "the orca ref"), run `magnest show <name>`
+first and read what it points to: the walkthrough report, then the card, then the local clone.
+```
+
 ## Commands
+
+| Use                            |                                                                       |
+| ------------------------------ | --------------------------------------------------------------------- |
+| `magnest show <name> [--json]` | one card from any hub: path, summary, walkthrough report, local clone |
 
 | Collect                                                                                                                     |                                           |
 | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |

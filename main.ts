@@ -1,5 +1,5 @@
 import { parseArgs } from "@std/cli/parse-args";
-import { dirname, fromFileUrl, join, resolve } from "@std/path";
+import { basename, dirname, fromFileUrl, join, resolve } from "@std/path";
 import { addFromChat, collect, readInternalDomains, type Summary } from "./src/collect.ts";
 import { appendDropped, queueDone, queueNext, withLock, writeAtomic } from "./src/store.ts";
 import {
@@ -15,7 +15,8 @@ import { writeSchema } from "./src/schema.ts";
 import { validateHub } from "./src/validate.ts";
 import { banner, bannerOpts } from "./src/banner.ts";
 import { moveEntry } from "./src/move.ts";
-import { cloneRepo, readRegistry, removeRepo, tagRepos } from "./src/repos.ts";
+import { cloneRepo, readRegistry, removeRepo, reposDir, tagRepos } from "./src/repos.ts";
+import { findCards, formatShown } from "./src/show.ts";
 import type { TagResult } from "./src/tags.ts";
 import { userDataDir } from "./src/sources/chromium.ts";
 import { denoRunner, type Runner } from "./src/sources/types.ts";
@@ -29,6 +30,7 @@ export const USAGE = `magnest — collect, catalog and look up scattered referen
   magnest init [dir] [--name <name>] [--obsidian]
                                           create (or adopt) a hub; never overwrites files;
                                           --obsidian adds Bases views and .obsidian/ ignores
+  magnest show <name> [--json]             find a card in every hub: path, summary, walkthrough, clone
   magnest where [--all]                    print the active hub (or all registered hubs as JSON)
   magnest doctor                           check config, sources, tokens, filters
   magnest config                           print the active hub config as JSON
@@ -119,6 +121,40 @@ async function doctor(hub: string, cfg: HubConfig, env: Env, run: Runner, print:
   return rows.every((r) => r[1]) ? 0 : 1;
 }
 
+/** Exit 0: one card, 1: none, 2: several (listed; pick one by its slug or owner/repo). */
+async function show(
+  q: string | undefined,
+  flag: string | undefined,
+  json: boolean,
+  env: Env,
+  cwd: string,
+  print: Print,
+) {
+  if (!q) {
+    print(USAGE);
+    return 1;
+  }
+  const registered = await listHubs(env);
+  let hubs = registered;
+  if (flag || !registered.length) {
+    const path = await resolveHub({ flag, env, cwd });
+    hubs = [{ name: registered.find((h) => h.path === path)?.name ?? basename(path), path }];
+  }
+  const withRepos = await Promise.all(hubs.map(async (h) => {
+    const cfg = await loadHubConfig(h.path, env).catch(() => null);
+    return { ...h, repos: cfg ? reposDir(h.path, cfg) : undefined };
+  }));
+  const hits = await findCards(withRepos, q, env);
+  if (json) print(JSON.stringify(hits, null, 2));
+  else if (!hits.length) print(`no card matches "${q}"; add one with \`magnest queue add <url>\``);
+  else if (hits.length === 1) print(formatShown(hits[0]));
+  else {print([
+      `${hits.length} cards match "${q}":`,
+      ...hits.map((c) => `  ${c.title}  (${c.hub})  ${c.file}`),
+    ].join("\n"));}
+  return hits.length === 1 ? 0 : hits.length ? 2 : 1;
+}
+
 async function appendLog(hub: string, line: string) {
   const path = join(hub, "_state", "collect.log");
   await withLock(hub, async () => {
@@ -205,6 +241,7 @@ export async function run(
       print(JSON.stringify(await listHubs(env)));
       return 0;
     }
+    if (cmd === "show") return await show(sub, args.hub, args.json, env, cwd, print);
     const hub = await resolveHub({ flag: args.hub, env, cwd });
     if (cmd === "where") {
       print(hub);
