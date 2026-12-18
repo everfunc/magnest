@@ -13,7 +13,7 @@ import {
 import { type HubConfig, loadHubConfig } from "./src/hubconfig.ts";
 import { writeSchema } from "./src/schema.ts";
 import { validateHub } from "./src/validate.ts";
-import { banner } from "./src/banner.ts";
+import { banner, bannerOpts } from "./src/banner.ts";
 import { moveEntry } from "./src/move.ts";
 import { cloneRepo, readRegistry, removeRepo, tagRepos } from "./src/repos.ts";
 import type { TagResult } from "./src/tags.ts";
@@ -188,7 +188,12 @@ export async function run(
   }
   const [cmd, sub, ...rest] = args._.map(String);
   if (!cmd || args.help) {
-    print(`${banner(env.NO_COLOR === undefined && Deno.stdout.isTerminal())}\n${USAGE}`);
+    const tty = Deno.stdout.isTerminal();
+    let cols: number | undefined;
+    try {
+      cols = tty ? Deno.consoleSize().columns : undefined;
+    } catch { /* no size on this terminal: COLUMNS or 80 */ }
+    print(`${banner(bannerOpts(env, tty, cols))}\n${USAGE}`);
     return cmd || args.help ? 0 : 1;
   }
   try {

@@ -1,9 +1,7 @@
-{"version":3,"term":{"cols":100,"rows":30},"timestamp":1797584288,"idle_time_limit":1.0,"command":"magnest tag alchemy-run/alchemy --dry-run","env":{"SHELL":"/bin/zsh"}}
-[0.056, "o", "\u001b[0G\u001b[2K\u001b[J"]
-[0.021, "o", "\u001b[0G\u001b[2K\u001b[J"]
-[1.802, "o", "alchemy-run/alchemy: domain:infra, lang:typescript, lib:effect, repo:monorepo\r\n"]
-[0.000, "o", "  candidate runtime:bun 0.5 ← devdep:@types/bun\r\n  candidate runtime:node 0.5 ← devdep:@types/node\r\n"]
-[0.000, "o", "  candidate lang:mdx 0.4 ← lang:MDX=0.05\r\n"]
-[0.000, "o", "  unmapped topics: alchemy, cloud, effect, typescript\r\n"]
+{"version":3,"term":{"cols":100,"rows":30},"timestamp":1797586064,"idle_time_limit":1.0,"command":"magnest tag alchemy-run/alchemy --dry-run","env":{"SHELL":"/bin/zsh"}}
+[0.055, "o", "\u001b[0G\u001b[2K\u001b[J"]
+[0.016, "o", "\u001b[0G\u001b[2K\u001b[J"]
+[1.774, "o", "alchemy-run/alchemy: domain:infra, lang:typescript, lib:effect, repo:monorepo\r\n"]
+[0.001, "o", "  candidate runtime:bun 0.5 ← devdep:@types/bun\r\n  candidate runtime:node 0.5 ← devdep:@types/node\r\n  candidate lang:mdx 0.4 ← lang:MDX=0.05\r\n  unmapped topics: alchemy, cloud, effect, typescript\r\n"]
 [0.000, "o", "  tier 2 skipped: no key (TYPESAFE_API_KEY or Keychain \"typesafe-api\")\r\n"]
 [0.003, "x", "0"]

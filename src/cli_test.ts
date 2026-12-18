@@ -84,3 +84,13 @@ Deno.test("install-skills works before any hub exists", async () => {
   assertEquals(await run(["install-skills", "--claude"], s.env, s.home, s.print), 0);
   assert((await Deno.lstat(join(s.home, ".claude/skills/magnest-lookup"))).isSymlink);
 });
+
+Deno.test("--help honours FORCE_COLOR and COLUMNS for the banner", async () => {
+  const s = await sandbox();
+  await run(["--help"], { ...s.env, FORCE_COLOR: "1", COLUMNS: "100" }, s.home, s.print);
+  assert(s.lines[0].includes("\x1b[38;5;"));
+  assert(s.lines[0].includes("collect · catalog · look up"));
+  const p = await sandbox();
+  await run(["--help"], p.env, p.home, p.print);
+  assert(!p.lines[0].includes("\x1b["));
+});

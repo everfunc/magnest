@@ -1,5 +1,5 @@
-{"version":3,"term":{"cols":100,"rows":30},"timestamp":1797584290,"idle_time_limit":1.0,"command":"magnest validate","env":{"SHELL":"/bin/zsh"}}
-[0.052, "o", "\u001b[0G\u001b[2K\u001b[J"]
-[0.023, "o", "\u001b[0G\u001b[2K\u001b[J"]
-[0.146, "o", "ok\r\n"]
-[0.001, "x", "0"]
+{"version":3,"term":{"cols":100,"rows":30},"timestamp":1797586066,"idle_time_limit":1.0,"command":"magnest validate","env":{"SHELL":"/bin/zsh"}}
+[0.053, "o", "\u001b[0G\u001b[2K\u001b[J"]
+[0.017, "o", "\u001b[0G\u001b[2K\u001b[J"]
+[0.127, "o", "ok\r\n"]
+[0.002, "x", "0"]
