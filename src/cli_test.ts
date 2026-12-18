@@ -140,3 +140,10 @@ Deno.test("--help lays out the command list for the terminal width", async () =>
   );
   assert(widest <= 50, `${widest}`);
 });
+
+Deno.test("--version prints the version from deno.json", async () => {
+  const s = await sandbox();
+  const { version } = JSON.parse(await Deno.readTextFile(new URL("../deno.json", import.meta.url)));
+  assertEquals(await run(["--version"], s.env, s.home, s.print), 0);
+  assertEquals(s.lines, [`magnest ${version}`]);
+});

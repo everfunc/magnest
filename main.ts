@@ -15,6 +15,7 @@ import { writeSchema } from "./src/schema.ts";
 import { validateHub } from "./src/validate.ts";
 import { banner, bannerOpts } from "./src/banner.ts";
 import { usage } from "./src/usage.ts";
+import denoJson from "./deno.json" with { type: "json" };
 import { moveEntry } from "./src/move.ts";
 import { cloneRepo, readRegistry, removeRepo, reposDir, tagRepos } from "./src/repos.ts";
 import { findCards, formatShown } from "./src/show.ts";
@@ -196,7 +197,19 @@ export async function run(
 ): Promise<number> {
   const bad: string[] = [];
   const args = parseArgs(argv, {
-    boolean: ["obsidian", "dry-run", "all", "claude", "codex", "copy", "uninstall", "help", "json", "check"],
+    boolean: [
+      "obsidian",
+      "dry-run",
+      "all",
+      "claude",
+      "codex",
+      "copy",
+      "uninstall",
+      "help",
+      "json",
+      "check",
+      "version",
+    ],
     string: ["hub", "name", "note", "reason", "to", "hour", "depth", "stale", "source"],
     unknown: (a) => (a.startsWith("-") ? (bad.push(a), false) : true),
   });
@@ -205,6 +218,10 @@ export async function run(
     return 1;
   }
   const [cmd, sub, ...rest] = args._.map(String);
+  if (args.version) {
+    print(`magnest ${denoJson.version}`);
+    return 0;
+  }
   if (!cmd || args.help) {
     const tty = Deno.stdout.isTerminal();
     let cols: number | undefined;
