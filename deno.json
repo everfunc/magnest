@@ -15,7 +15,8 @@
     "@std/crypto": "jsr:@std/crypto@1",
     "@std/encoding": "jsr:@std/encoding@1",
     "@std/toml": "jsr:@std/toml@1",
-    "marked": "npm:marked@15"
+    "marked": "npm:marked@15",
+    "puppeteer-core": "npm:puppeteer-core@23"
   },
   "fmt": {
     "lineWidth": 110
