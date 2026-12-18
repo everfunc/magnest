@@ -145,3 +145,12 @@ Deno.test("selfExec runs main.ts from source, the binary itself when compiled", 
     "/opt/homebrew/bin/magnest",
   ]);
 });
+
+Deno.test("pathCheck points a downloaded binary at its own folder", async () => {
+  const r = await pathCheck(
+    { HOME: "/h", PATH: "/usr/bin", SHELL: "/bin/zsh" },
+    true,
+    "/h/tools/magnest/magnest",
+  );
+  assert(r.msg.includes('export PATH="$HOME/tools/magnest:$PATH"'), r.msg);
+});

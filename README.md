@@ -10,7 +10,7 @@ that Claude Code and Codex search mid-task, plus shallow clones of the repos wor
 <p>
 <img alt="Deno 2" src="https://img.shields.io/badge/Deno-2.x-000000?style=for-the-badge&logo=deno&logoColor=white">
 <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
-<img alt="Tests" src="https://img.shields.io/badge/tests-163%20passing-2ea44f?style=for-the-badge&logo=checkmarx&logoColor=white">
+<img alt="Tests" src="https://img.shields.io/badge/tests-165%20passing-2ea44f?style=for-the-badge&logo=checkmarx&logoColor=white">
 </p>
 <p>
 <img alt="Claude Code" src="https://img.shields.io/badge/Claude%20Code-skills-D97757?style=flat-square&logo=anthropic&logoColor=white">
@@ -98,9 +98,11 @@ Three takeaways from the walkthrough report, which `magnest-repo-walkthrough` wr
 ## Quickstart
 
 Every [release](https://github.com/everfunc/magnest/releases) carries prebuilt binaries for macOS, Linux and
-Windows (no Deno needed): unpack, put `magnest` on your PATH. From source, you need [Deno](https://deno.com)
-2.x and `git`; [`gh`](https://cli.github.com) for GitHub stars and repo metadata; `pdftotext` (poppler)
-optional, for searchable PDFs.
+Windows (no Deno needed): unpack, put `magnest` on your PATH (on macOS, a browser download is quarantined:
+`xattr -d com.apple.quarantine magnest`). A binary copies the agent skills when you run `install-skills`; run
+it again after upgrading. From source, you need [Deno](https://deno.com) 2.x and `git`;
+[`gh`](https://cli.github.com) for GitHub stars and repo metadata; `pdftotext` (poppler) optional, for
+searchable PDFs.
 
 ```bash
 git clone <this repo> ~/src/magnest

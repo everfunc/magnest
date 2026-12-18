@@ -6,7 +6,7 @@ on:
   push:
     tags: ["v*"]
   pull_request: # build and smoke-test only, when the release path itself changes
-    paths: [".github/workflows/release.yml", "scripts/**", "deno.json", "deno.lock"]
+    paths: [".github/workflows/release.yml", "scripts/**", "deno.json", "deno.lock", "main.ts", "src/**", "templates/**", "skills/**"]
   workflow_dispatch:
     inputs:
       tag:
@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-${{ inputs.tag || github.ref }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 env:
@@ -90,11 +90,16 @@ jobs:
           sha256sum magnest-*.tar.gz magnest-*.zip > SHA256SUMS
           cat SHA256SUMS
 
-      - uses: actions/upload-artifact@v4
+      # archives only (the raw binaries are ~100 MB each); PR builds upload nothing
+      - if: steps.v.outputs.tag != ''
+        uses: actions/upload-artifact@v4
         with:
           name: dist
-          path: dist/
-          retention-days: 7
+          path: |
+            dist/magnest-*.tar.gz
+            dist/magnest-*.zip
+            dist/SHA256SUMS
+          retention-days: 3
 
   github-release:
     needs: build
@@ -143,6 +148,10 @@ jobs:
         with:
           name: dist
           path: dist
+      - name: Unpack the binaries
+        run: |
+          for f in dist/magnest-*.tar.gz; do t=$(basename "$f" .tar.gz); t=${t#magnest-}; mkdir -p "dist/$t"; tar -xzf "$f" -C "dist/$t"; done
+          for f in dist/magnest-*.zip; do t=$(basename "$f" .zip); t=${t#magnest-}; mkdir -p "dist/$t"; unzip -q "$f" -d "dist/$t"; done
       - name: Build the packages
         run: deno run -A scripts/dist.ts npm "${{ needs.build.outputs.version }}" dist
       - name: Publish (platform packages first, then the wrapper)

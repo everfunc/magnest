@@ -178,7 +178,7 @@ export async function installScheduleCmd(
   await new Promise((r) => setTimeout(r, 20_000));
   const tail = await Deno.readTextFile(log).catch(() => "");
   if (tail.includes("Operation not permitted")) {
-    print(`!! macOS privacy (TCC) blocked the launchd run. Give ${Deno.execPath()} Full Disk Access:`);
+    print(`!! macOS privacy (TCC) blocked the launchd run. Give ${selfExec()[0]} Full Disk Access:`);
     print(
       `   System Settings > Privacy & Security > Full Disk Access, then: launchctl kickstart -k ${domain}/${label}`,
     );
@@ -189,13 +189,20 @@ export async function installScheduleCmd(
 }
 
 /** Is `magnest` on PATH? If not, the one line that puts Deno's install dir there for the user's shell. */
-export async function pathCheck(env: Env): Promise<{ ok: boolean; msg: string }> {
+export async function pathCheck(
+  env: Env,
+  standalone = Deno.build.standalone,
+  execPath = Deno.execPath(),
+): Promise<{ ok: boolean; msg: string }> {
   for (const d of (env.PATH ?? "").split(DELIMITER).filter(Boolean)) {
-    const p = join(d, Deno.build.os === "windows" ? "magnest.cmd" : "magnest");
-    if (await exists(p)) return { ok: true, msg: p };
+    for (const name of Deno.build.os === "windows" ? ["magnest.exe", "magnest.cmd"] : ["magnest"]) {
+      const p = join(d, name);
+      if (await exists(p)) return { ok: true, msg: p };
+    }
   }
   const home = env.HOME ?? "";
-  const dir = join(env.DENO_INSTALL_ROOT ?? join(home, ".deno"), "bin");
+  // a downloaded binary lives wherever it was unpacked; deno install -g writes to ~/.deno/bin
+  const dir = standalone ? dirname(execPath) : join(env.DENO_INSTALL_ROOT ?? join(home, ".deno"), "bin");
   const shown = home && dir.startsWith(home + "/") ? "$HOME" + dir.slice(home.length) : dir;
   const shell = basename(env.SHELL ?? "");
   const fix = shell === "fish"
@@ -205,6 +212,6 @@ export async function pathCheck(env: Env): Promise<{ ok: boolean; msg: string }>
     }`;
   return {
     ok: false,
-    msg: `not on PATH (deno installs it in ${dir}); run: ${fix}, then open a new terminal`,
+    msg: `not on PATH (it is in ${dir}); run: ${fix}, then open a new terminal`,
   };
 }
