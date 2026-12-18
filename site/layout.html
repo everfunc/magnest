@@ -11,15 +11,17 @@
 <meta property="og:image" content="assets/logo.png">
 <style>
   :root {
-    --bg: #0b0e14; --panel: #121722; --line: #222a3a; --text: #d8dee9; --dim: #8a93a6;
+    --bg: #0d0c1d; --panel: #15142b; --line: #26244a; --text: #d8dee9; --dim: #8a93a6;
     --teal: #2fd3c1; --blue: #3f8cff; --indigo: #2557c9; --white: #f2f4f8;
+    --accent: var(--teal); --radius: 2px; /* pixel art: corners stay square */
+    --sediment: linear-gradient(90deg, #2fd3c1 0 33%, #3f8cff 0 66%, #2557c9 0);
     --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
     --sans: ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
-  html { color-scheme: dark; }
+  html { color-scheme: dark; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); }
-  a { color: var(--teal); text-underline-offset: 3px; }
+  a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: from-font; }
   a:hover { color: var(--white); }
   header.top { position: sticky; top: 0; z-index: 2; backdrop-filter: blur(8px);
     background: color-mix(in srgb, var(--bg) 85%, transparent); border-bottom: 1px solid var(--line); }
@@ -33,22 +35,28 @@
   main { max-width: 1040px; margin: 0 auto; padding: 0 24px 96px; }
   .pixel { image-rendering: pixelated; }
   code, pre, kbd { font-family: var(--mono); font-size: .88em; }
-  :not(pre) > code { background: var(--panel); border: 1px solid var(--line); padding: .1em .35em; border-radius: 4px; }
-  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; overflow-x: auto; line-height: 1.5; }
+  :not(pre) > code { background: var(--panel); border: 1px solid var(--line); padding: .1em .35em; border-radius: var(--radius); }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; overflow-x: auto; line-height: 1.5; }
   section, [id] { scroll-margin-top: 72px; }
+  .skip { position: absolute; left: 16px; top: -48px; z-index: 3; background: var(--accent); color: #04201c;
+    padding: 8px 12px; border-radius: var(--radius); font-weight: 600; text-decoration: none; }
+  .skip:focus-visible { top: 12px; }
+  h1, h2, h3 { line-height: 1.2; }
+  .strata { height: 6px; background: var(--sediment); opacity: .9; }
   @media (max-width: 560px) {
     header.top nav { padding: 12px 16px; gap: 12px; }
     header.top .links { gap: 14px; }
     header.top .links .wide { display: none; }
     main { padding: 0 16px 72px; }
   }
-  footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; }
+  footer { color: var(--dim); font-size: 14px; }
   footer div { max-width: 1040px; margin: 0 auto; padding: 24px; display: flex; gap: 16px; flex-wrap: wrap; }
   footer a { color: var(--dim); }
   {{css}}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="top"><nav>
   <a class="brand" href="./"><img src="assets/logo.svg" alt="">magnest</a>
   <div class="links">
@@ -58,9 +66,10 @@
     <a href="https://github.com/everfunc/magnest">GitHub</a>
   </div>
 </nav></header>
-<main>
+<main id="main">
 {{content}}
 </main>
+<div class="strata" aria-hidden="true"></div>
 <footer><div>
   <span>magnest by <a href="https://github.com/everfunc">everfunc</a></span>
   <span>MIT licensed</span>

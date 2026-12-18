@@ -24,7 +24,9 @@ export function docsHtml(readme: string): string {
 }
 
 const DOCS_CSS = `
-  .doc { max-width: 860px; margin: 48px auto 0; }
+  .doc { max-width: 66ch; margin: 56px auto 0; }
+  .doc > h1 { font-size: 36px; letter-spacing: -0.02em; margin: 0 0 8px; }
+  .doc > .lede { color: var(--dim); margin: 0 0 8px; }
   .doc h1, .doc h2, .doc h3 { color: var(--white); scroll-margin-top: 72px; }
   .doc h2 { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); }
   .doc img { max-width: 100%; height: auto; }
@@ -47,12 +49,26 @@ export async function build(out: string) {
   for (const f of ["banner.svg", "terminal.svg", "logo.svg", "logo.png"]) {
     await copy(join(ROOT, "assets", f), join(out, "assets", f), { overwrite: true });
   }
+  // same banner without its backing panel, so the magpie sits on the page
+  const banner = await Deno.readTextFile(join(ROOT, "assets/banner.svg"));
+  await Deno.writeTextFile(
+    join(out, "assets/banner-clear.svg"),
+    banner.replace(/<rect width="\d+" height="\d+" fill="#[0-9a-f]+"\/>\n?/i, ""),
+  );
   const home = await Deno.readTextFile(join(ROOT, "site/index.html"));
   await Deno.writeTextFile(
     join(out, "index.html"),
     page(layout, { title: "magnest", content: home, active: "home" }),
   );
-  const docs = docsHtml(await Deno.readTextFile(join(ROOT, "README.md")));
+  // the README's centered header (banner, badges, demo) is the landing page's job; docs start at the first section
+  const readme = (await Deno.readTextFile(join(ROOT, "README.md"))).replace(
+    /^<div align="center">[\s\S]*?<\/div>\s*---\s*/,
+    "",
+  );
+  const docs =
+    `<h1>Documentation</h1>\n<p class="lede">Everything in the README, from why magnest exists to how it is built.</p>\n${
+      docsHtml(readme)
+    }`;
   await Deno.writeTextFile(
     join(out, "docs.html"),
     page(layout, {
