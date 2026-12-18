@@ -1,0 +1,4 @@
+# One host (matches subdomains) or host/path prefix per line. '#' starts a comment.
+# examples:
+# intranet.example.com
+# github.com/your-company

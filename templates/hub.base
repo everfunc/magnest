@@ -1,0 +1,88 @@
+filters:
+  and:
+    - file.ext == "md"
+    - '!file.path.startsWith("_")'
+    - schema == 1
+properties:
+  note.title:
+    displayName: Title
+  note.kind:
+    displayName: Kind
+  note.level:
+    displayName: Level
+views:
+  - type: table
+    name: All
+    order:
+      - title
+      - kind
+      - domain
+      - use
+      - useful_for
+      - scope
+      - level
+      - stars
+    sort:
+      - property: stars
+        direction: DESC
+  - type: cards
+    name: Cards by kind
+    groupBy:
+      property: kind
+      direction: ASC
+    order:
+      - title
+      - domain
+      - level
+      - stars
+    image: note.image
+  - type: cards
+    name: Architecture to learn
+    filters:
+      and:
+        - use.contains("architecture")
+    order:
+      - title
+      - kind
+      - domain
+      - level
+    image: note.image
+  - type: cards
+    name: UI packages
+    filters:
+      and:
+        - kind == "ui"
+    order:
+      - title
+      - use
+      - stars
+    image: note.image
+  - type: table
+    name: Local items
+    filters:
+      and:
+        - local == true
+    order:
+      - title
+      - kind
+      - use
+      - level
+  - type: table
+    name: Videos to watch
+    filters:
+      and:
+        - note["needs-watch"] == true
+    order:
+      - title
+      - url
+      - saved_at
+  - type: cards
+    name: Deep reads
+    filters:
+      and:
+        - level == 2
+    order:
+      - title
+      - kind
+      - highlights
+    image: note.image

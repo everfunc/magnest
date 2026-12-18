@@ -1,0 +1,53 @@
+# magnest hub config. Everything personal lives here; the engine has no defaults about you.
+version: 1
+
+# Hub name: lowercase, used for the schedule label (dev.magnest.<name>) and logs.
+name: __NAME__
+
+# Scopes, in priority order. The first one is the default (chat adds, inbox, …).
+scopes: [personal, work]
+
+# Language for the one-line summaries and deep reads skills write (en, vi, …).
+language: en
+
+# Extra vocabulary on top of the engine's (kind, use, domain are extended; useful_for becomes
+# a closed list once you set it). Skills only propose new values; you add them here.
+vocab:
+  useful_for: []
+
+# Company-internal / private domains to drop (host or host/path prefix per line).
+# Required. Set `internal: none` to disable on purpose.
+internal: _state/internal-domains.txt
+
+# Local items whose scope is not listed here get a "move to another hub" warning.
+# local_scopes: [personal]
+
+# catalog:
+#   gh_user: your-github-user        # account used to fetch repo metadata
+#   folder_hints: { ui: ui, tools: cli }   # bookmark folder name -> kind
+
+sources:
+  # Share-sheet / plain text inbox: one `url<TAB>note<TAB>ISO date` per line.
+  - type: inbox-file
+    path: ~/magnest-inbox.txt
+    label: share
+    scope: personal
+
+  # - type: chromium-bookmarks
+  #   browser: chrome                # chrome | arc | brave | edge | dia, or `path: <User Data dir>`
+  #   profiles:
+  #     - { dir: Default, name: Personal, label: chrome:personal, scope: personal }
+
+  # - type: github-stars
+  #   accounts:
+  #     - { user: your-github-user, label: gh:you, scope: personal }
+
+  # - type: local-repos
+  #   roots:
+  #     - { label: code, path: ~/code, depth: 3, scope: personal }
+
+  # - type: local-files
+  #   roots:
+  #     - { label: papers, path: ~/Documents/papers, scope: personal }
+  #   exts: [pdf, epub, md]
+  #   max_mb: 500

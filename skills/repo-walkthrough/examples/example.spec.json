@@ -1,0 +1,23 @@
+{
+ "title": "Example · owner/repo @ abc1234",
+ "subtitle": "Read top to bottom. Each tier matches a report part; numbers in brackets are section numbers.",
+ "link": "2026-01-01-walkthrough-owner-repo",
+ "tiers": [
+  {"title": "I · Product (sections 1 to 7)",
+   "rows": [[{"id":"p3","label":"Features (3)\nwhat users get","kind":"client","icon":"User"},
+             {"id":"p6","label":"Platforms (6)\nweb · desktop","kind":"client"}]]},
+  {"title": "II · Technology (sections 8 to 18)",
+   "rows": [[{"id":"web","label":"Web client\nReact","kind":"client"}],
+            [{"id":"server","label":"Server\nruns jobs, stores state","kind":"core","icon":"Server"}],
+            [{"id":"db","label":"Data (11)\nSQLite + migrations","kind":"data"},
+             {"id":"sec","label":"Security (13)\nlocal only","kind":"risk"}]]},
+  {"title": "III · How they build (sections 19 to 28)",
+   "rows": [[{"id":"h20","label":"Conventions (20)\nrules as lint","kind":"core"},
+             {"id":"h21","label":"Harness (21)\none AGENTS.md","kind":"agent"}]]},
+  {"title": "IV · Operations and history (sections 29 to 35)",
+   "rows": [[{"id":"o29","label":"Distribution (29)\nsigned releases","kind":"infra"}]]},
+  {"title": "Owner",
+   "rows": [[{"id":"own","label":"Owner notes (39)\nwhat to borrow","kind":"owner"}]]}
+ ],
+ "arrows": [["web", "server", "WebSocket RPC"], ["server", "db"], ["h21", "h20", "", "dashed"]]
+}

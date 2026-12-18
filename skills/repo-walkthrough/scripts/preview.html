@@ -1,0 +1,9 @@
+<!doctype html><html><body style="margin:0;background:#fff"><div id="out">loading</div>
+<script type="module">
+import { exportToSvg } from "https://esm.sh/@excalidraw/excalidraw@0.18.0?bundle";
+const data = await (await fetch(new URLSearchParams(location.search).get("f") || "elements.json")).json();
+const svg = await exportToSvg({ elements: data.elements, appState: { exportBackground: true, viewBackgroundColor: "#fff" }, files: {} });
+svg.style.width = "100%"; svg.style.height = "auto";
+document.getElementById("out").replaceWith(svg);
+document.title = "done";
+</script></body></html>

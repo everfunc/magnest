@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "tags": {
+    "domain:agent": "The project builds, runs, orchestrates or evaluates AI agents (LLM programs that call tools or act on their own), or is tooling made specifically for such agents (agent harnesses, MCP servers, agent skills). A library that only calls an LLM API is not enough.",
+    "domain:ai": "The project's main purpose involves machine learning or large language models: model APIs, inference, embeddings, retrieval, training or evaluation. Using AI only for a minor feature is not enough.",
+    "domain:infra": "The project provisions, deploys or manages cloud or server infrastructure: infrastructure as code, deployment tooling, cloud resource management, serverless platforms.",
+    "domain:devops": "The project is about building, testing, releasing or operating software: CI/CD, release automation, monitoring, logging, observability, developer workflow tooling.",
+    "domain:db": "The project is a database, a data store, an ORM, a query builder, or a tool whose main job is storing and querying structured data.",
+    "domain:data": "The project processes or moves data at scale: pipelines, ETL, analytics, stream processing, data engineering.",
+    "domain:ui-web": "The project's main output is a web user interface or a library for building one: frontend frameworks, UI component kits, design systems, web apps.",
+    "domain:mobile": "The project is a mobile app or a library for building native or cross-platform mobile apps (iOS, Android). A library that only has a small mobile adapter among many others is not enough.",
+    "domain:security": "The project's main purpose is security: authentication, authorization, secrets, encryption, vulnerability scanning, sandboxing.",
+    "domain:finance": "The project is about money: personal finance, accounting, payments, budgeting, trading or financial data.",
+    "domain:pkm": "The project is about personal knowledge management: note-taking, personal wikis, Obsidian or similar tools, second-brain workflows.",
+    "domain:learning": "The project exists mainly to teach: courses, tutorials, exercises, curated learning paths, example collections meant for study."
+  }
+}

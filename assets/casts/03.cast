@@ -1,0 +1,3 @@
+{"version":3,"term":{"cols":100,"rows":30},"timestamp":1797500399,"idle_time_limit":1.0,"command":"hubcap validate","env":{"SHELL":"/bin/zsh"}}
+[0.326, "o", "ok\r\n"]
+[0.004, "x", "0"]

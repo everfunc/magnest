@@ -1,0 +1,4 @@
+{
+  "userIgnoreFilters": ["_state/", "_inbox/", "_schema.json", "_repos.nosync/"],
+  "newFileLocation": "root"
+}

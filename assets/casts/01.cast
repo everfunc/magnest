@@ -1,0 +1,3 @@
+{"version":3,"term":{"cols":100,"rows":30},"timestamp":1797500391,"idle_time_limit":1.0,"command":"hubcap clone effect-ts/effect","env":{"SHELL":"/bin/zsh"}}
+[5.735, "o", "updated effect-ts/effect @ ae6ddf8 (107040 KB)\r\ntags: lang:typescript, lib:effect, repo:monorepo, runtime:deno, tool:changesets, tool:vitest\r\ncandidates: runtime:node 0.5\r\nunmapped topics: cli, clustering, concurrency, dependency-injection, effect, error-handling, javascript, observability, opentelemetry, platform, schema, typescript, workflows\r\ntier 2 skipped: no key (TYPESAFE_API_KEY or Keychain \"typesafe-api\")\r\nno card yet\r\n"]
+[0.005, "x", "0"]
