@@ -28,6 +28,7 @@ export function platformPackage(t: T, version: string) {
     repository: { type: "git", url: `git+${REPO}.git` },
     os: [t.os],
     cpu: [t.cpu],
+    ...(t.os === "linux" ? { libc: ["glibc"] } : {}), // musl (Alpine) gets a clear "no prebuilt binary"
     files: [`bin/${exe(t)}`],
   };
 }
@@ -60,6 +61,7 @@ try {
 }
 const r = spawnSync(bin, process.argv.slice(2), { stdio: "inherit" });
 if (r.error) { console.error("magnest: " + r.error.message); process.exit(1); }
+if (r.signal) process.kill(process.pid, r.signal);
 process.exit(r.status === null ? 1 : r.status);
 `;
 

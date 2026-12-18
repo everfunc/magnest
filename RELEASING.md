@@ -1,16 +1,28 @@
 # Releasing magnest
 
-`.github/workflows/release.yml` runs on a `v*` tag (or by hand with a tag). It:
+**Normal flow.** Merge PRs into `main` with conventional titles (`feat:`, `fix:`…). release-please keeps a
+release PR open with the next version and `CHANGELOG.md`. Merging that PR tags `vX.Y.Z`, creates the GitHub
+release and starts `.github/workflows/release.yml`, which:
 
 1. tests, then `deno compile`s five binaries (macOS arm64/x64, Linux arm64/x64, Windows x64) and smoke-tests
    the Linux one;
-2. attaches `magnest-<target>.tar.gz` / `.zip` and `SHA256SUMS` to the GitHub release (creating it if needed);
+2. attaches `magnest-<target>.tar.gz` / `.zip` and `SHA256SUMS` to the release;
 3. **public repo only:** publishes `@everfunc/magnest` and its five `@everfunc/magnest-<os>-<cpu>` packages to
    npm, and updates `Formula/magnest.rb` in `everfunc/homebrew-tap` (stable versions only).
 
-Run it with no tag (Actions → release → Run workflow) to build and smoke-test without releasing anything.
+PRs that touch the code or the release path build and smoke-test only. After the first release, remove
+`release-as` from `release-please-config.json`.
+
+**By hand (fallback).** Bump `version` in `deno.json` and `.claude-plugin/plugin.json`, update `CHANGELOG.md`,
+merge, then Actions → release → Run workflow with the tag `vX.Y.Z` (the tag must exist:
+`git tag vX.Y.Z && git push origin vX.Y.Z`, which also triggers the workflow on its own).
 
 ## One-time setup (owner)
+
+**GitHub Actions.** Organization `everfunc` → Settings → Actions → General, and repository `magnest` →
+Settings → Actions → General: under Workflow permissions, turn on _Allow GitHub Actions to create and approve
+pull requests_ (both levels). Without it release-please cannot open its PR. Its PR is opened with
+`GITHUB_TOKEN`, so no checks run on it; that is fine while no branch rule requires checks.
 
 **npm (trusted publishing, no token).** npm only lets you configure trusted publishing on a package that
 exists, so the first version goes out by hand:
