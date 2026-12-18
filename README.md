@@ -335,6 +335,12 @@ Logs: `~/Library/Logs/magnest/<name>.log`.
 
 ## Development
 
+PR titles follow [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `docs:`…): PRs
+are squash-merged, so the title becomes the commit on `main`. release-please keeps a release PR open with the
+next version (bumped in `deno.json` and `.claude-plugin/plugin.json`) and `CHANGELOG.md`; merging it tags the
+release and starts the build. `feat` bumps the minor version and `fix` the patch (before 1.0, a breaking
+change bumps the minor). After the first release, remove `release-as` from `release-please-config.json`.
+
 ```bash
 deno task test
 deno task magnest <command>      # run from the checkout

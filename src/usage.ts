@@ -8,6 +8,7 @@ export const COMMANDS: [string, string][] = [
     "magnest init [dir] [--name <name>] [--obsidian]",
     "create (or adopt) a hub; never overwrites files; --obsidian adds Bases views and .obsidian/ ignores",
   ],
+  ["magnest --version", "print the version"],
   ["magnest show <name> [--json]", "find a card in every hub: path, summary, walkthrough, clone"],
   ["magnest where [--all]", "print the active hub (or all registered hubs as JSON)"],
   ["magnest doctor", "check config, sources, tokens, filters, PATH"],
