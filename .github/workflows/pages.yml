@@ -1,0 +1,43 @@
+# Builds the site (landing page + README as docs) and deploys it to GitHub Pages.
+# Pages needs a public repo on the free plan, and Settings → Pages → Source: GitHub Actions (once).
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["README.md", "site/**", "assets/*.svg", "assets/logo.png", "scripts/site.ts", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno run -A scripts/site.ts _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

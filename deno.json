@@ -14,7 +14,8 @@
     "ajv": "npm:ajv@8",
     "@std/crypto": "jsr:@std/crypto@1",
     "@std/encoding": "jsr:@std/encoding@1",
-    "@std/toml": "jsr:@std/toml@1"
+    "@std/toml": "jsr:@std/toml@1",
+    "marked": "npm:marked@15"
   },
   "fmt": {
     "lineWidth": 110
