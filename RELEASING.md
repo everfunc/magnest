@@ -10,8 +10,7 @@ release and starts `.github/workflows/release.yml`, which:
 3. **public repo only:** publishes `@everfunc/magnest` and its five `@everfunc/magnest-<os>-<cpu>` packages to
    npm, and updates `Formula/magnest.rb` in `everfunc/homebrew-tap` (stable versions only).
 
-PRs that touch the code or the release path build and smoke-test only. After the first release, remove
-`release-as` from `release-please-config.json`.
+PRs that touch the code or the release path build and smoke-test only.
 
 **By hand (fallback).** Bump `version` in `deno.json` and `.claude-plugin/plugin.json`, update `CHANGELOG.md`,
 merge, then Actions → release → Run workflow with the tag `vX.Y.Z` (the tag must exist:
