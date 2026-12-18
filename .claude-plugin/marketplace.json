@@ -1,0 +1,16 @@
+{
+  "name": "magnest",
+  "owner": {
+    "name": "everfunc"
+  },
+  "metadata": {
+    "description": "Magnest by everfunc: collect, catalog and look up scattered references."
+  },
+  "plugins": [
+    {
+      "name": "magnest",
+      "source": "./",
+      "description": "Collect, catalog and look up scattered references so you and your agents can use them."
+    }
+  ]
+}

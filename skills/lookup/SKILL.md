@@ -1,6 +1,6 @@
 ---
 name: magnest-lookup
-description: Look up reference material the user saved in their Magnest hubs (repos, sites, posts, videos, local repos and files) for the problem at hand — ideas, how others set up, operate or architect something — and offer a repo walkthrough (`magnest-repo-walkthrough`) when one deserves it. Use when the user names a saved resource ("walkthrough t3code", "the orca ref"), asks "is there a repo that does X", "how do others do Y", "save this ref <url>", before research or design work, or whenever a design question likely has prior art.
+description: Look up reference material the user saved in their Magnest hubs (repos, sites, posts, videos, local repos and files) for the problem at hand — ideas, how others set up, operate or architect something — and offer a repo walkthrough (the magnest repo-walkthrough skill) when one deserves it. Use when the user names a saved resource ("walkthrough t3code", "the orca ref"), asks "is there a repo that does X", "how do others do Y", "save this ref <url>", before research or design work, or whenever a design question likely has prior art.
 ---
 
 # magnest-lookup
@@ -37,8 +37,10 @@ results come from the others.
 5. Answer with **3–5 items**: name + link (or `path` for local), which hub, why it fits (one sentence), what
    to read (`highlights`, the deep-read section, or the `walkthrough.path` report), `level`. List all reports:
    `rg -n '^walkthrough:' <hub>/*.md`. Nothing fits → say so and suggest a web search.
-6. A strong `level: 1` repo match worth studying → offer `magnest-repo-walkthrough`, the only deep read; it
-   sets `walkthrough:` and `level: 2` (ask first if the repo is large or the user is in a hurry).
+6. A strong `level: 1` repo match worth studying → offer the repo-walkthrough skill
+   (`magnest:repo-walkthrough` as a plugin, `magnest-repo-walkthrough` when installed by
+   `magnest install-skills`), the only deep read; it sets `walkthrough:` and `level: 2` (ask first if the repo
+   is large or the user is in a hurry).
 
 ## Save a link
 

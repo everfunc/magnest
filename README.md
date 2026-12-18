@@ -110,9 +110,20 @@ $EDITOR ~/refs/magnest.yaml    # add your sources
 magnest doctor                 # check sources, tokens and the internal filter
 magnest collect --dry-run      # preview what gets queued and what gets filtered
 magnest collect
-magnest install-skills         # Claude Code (~/.claude/skills) + Codex (~/.agents/skills)
+magnest install-skills --codex # Codex (~/.agents/skills); Claude Code: use the plugin below
 magnest install-schedule       # daily collect (launchd; prints a systemd timer on Linux)
 ```
+
+In Claude Code, install the skills as a plugin (they show as `magnest:catalog`, `magnest:lookup`,
+`magnest:repo-walkthrough` and update with the repo):
+
+```
+/plugin marketplace add everfunc/magnest
+/plugin install magnest@magnest
+```
+
+No plugins? `magnest install-skills --claude` links the same skills into `~/.claude/skills` as `magnest-*`.
+Use one or the other, not both, or each skill shows up twice.
 
 Then tell your agent **"catalog the hub"**, or just ask **"is there a repo that does X?"**
 

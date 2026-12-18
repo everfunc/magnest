@@ -1,0 +1,9 @@
+{
+  "name": "magnest",
+  "version": "0.1.0",
+  "description": "Collect, catalog and look up scattered references (repos, sites, posts, local files) so you and your agents can use them. Needs the magnest CLI.",
+  "author": { "name": "everfunc" },
+  "homepage": "https://github.com/everfunc/magnest",
+  "repository": "https://github.com/everfunc/magnest",
+  "keywords": ["references", "bookmarks", "catalog", "lookup", "walkthrough", "knowledge"]
+}
