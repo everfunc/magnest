@@ -1,0 +1,102 @@
+<style>
+  .hero { padding: 72px 0 40px; text-align: center; }
+  .hero img { width: min(760px, 100%); height: auto; }
+  .hero h1 { font: 600 clamp(26px, 4vw, 38px)/1.2 var(--sans); color: var(--white); margin: 32px auto 12px; max-width: 22ch; text-wrap: balance; }
+  .hero p { color: var(--dim); max-width: 60ch; margin: 0 auto; text-wrap: pretty; }
+  .cta { display: flex; gap: 12px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+  .cta a { padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px; }
+  .cta .primary { background: var(--teal); color: #04201c; }
+  .cta .primary:hover { background: var(--white); }
+  .cta .ghost { border: 1px solid var(--line); color: var(--text); }
+  .cta .ghost:hover { border-color: var(--dim); color: var(--white); }
+  section { margin-top: 88px; }
+  h2 { font: 600 13px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--teal); margin: 0 0 8px; }
+  h3 { color: var(--white); font-size: 22px; margin: 0 0 20px; font-weight: 600; text-wrap: balance; }
+  .install { display: grid; gap: 12px; }
+  .install .row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; align-items: center; }
+  .install .row span { color: var(--dim); font-size: 14px; }
+  .install pre { margin: 0; }
+  .note { color: var(--dim); font-size: 14px; margin-top: 12px; }
+  .demo img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .step b { display: block; font: 600 14px var(--mono); color: var(--white); margin-bottom: 6px; }
+  .step b i { font-style: normal; color: var(--blue); margin-right: 8px; }
+  .step p { margin: 0; color: var(--dim); font-size: 15px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+  .two p { color: var(--dim); margin-top: 0; }
+  ul.plain { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  ul.plain li { padding-left: 20px; position: relative; color: var(--dim); }
+  ul.plain li::before { content: ""; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; background: var(--indigo); }
+  ul.plain li b { color: var(--text); font-weight: 600; }
+  @media (max-width: 760px) {
+    .steps, .two { grid-template-columns: 1fr; }
+    .install .row { grid-template-columns: 1fr; gap: 4px; }
+    .hero { padding-top: 40px; }
+  }
+</style>
+
+<div class="hero">
+  <img class="pixel" src="assets/banner.svg" alt="magnest: a pixel magpie perched on layers of sediment beside the MAGNEST wordmark">
+  <h1>Scattered references settle into cards you, and your agents, can use.</h1>
+  <p>Bookmarks, GitHub stars, links shared from your phone, local repos and files become one folder of Markdown
+    cards. Claude Code and Codex search them mid-task; the repos worth it get a full walkthrough.</p>
+  <div class="cta">
+    <a class="primary" href="#install">Install</a>
+    <a class="ghost" href="docs.html">Read the docs</a>
+  </div>
+</div>
+
+<section id="install">
+  <h2>Install</h2>
+  <h3>One command, no runtime to set up.</h3>
+  <div class="install">
+    <div class="row"><span>Homebrew</span><pre><code>brew install everfunc/tap/magnest</code></pre></div>
+    <div class="row"><span>npm · pnpm · bun</span><pre><code>npm install -g @everfunc/magnest      # or: bunx @everfunc/magnest</code></pre></div>
+    <div class="row"><span>Binary</span><pre><code>macOS, Linux, Windows on the <a href="https://github.com/everfunc/magnest/releases">releases page</a></code></pre></div>
+    <div class="row"><span>Claude Code skills</span><pre><code>/plugin marketplace add everfunc/magnest
+/plugin install magnest@magnest</code></pre></div>
+  </div>
+  <p class="note">Then <code>magnest init ~/refs</code>, add your sources to <code>~/refs/magnest.yaml</code>, and run
+    <code>magnest doctor</code>. Short alias: <code>mgn</code>.</p>
+</section>
+
+<section class="demo">
+  <h2>In a terminal</h2>
+  <h3>Clone, tag with evidence, validate.</h3>
+  <img src="assets/terminal.svg" alt="magnest in a terminal: the pixel banner, then clone with tags, re-tag and validate">
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <h3>Plain files in, plain files out.</h3>
+  <div class="steps">
+    <div class="step"><b><i>01</i>collect</b><p>Reads every source into a queue: Chromium bookmarks, GitHub stars,
+      an inbox file your phone shares into, local repos and folders. Deduped by canonical URL. No AI.</p></div>
+    <div class="step"><b><i>02</i>catalog</b><p>An agent skill turns queued items into cards: one Markdown file each,
+      with <code>kind</code>, <code>domain</code>, <code>use</code> and a one-line summary from your hub's vocabulary.</p></div>
+    <div class="step"><b><i>03</i>look up</b><p>Mid-task your agent asks the hub first. <code>magnest show t3code</code>
+      resolves a name to its card, walkthrough report and local clone in one call.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="two">
+    <div>
+      <h2>For agents</h2>
+      <h3>Any session knows what you saved.</h3>
+      <p>Three skills ship as a Claude Code plugin and as plain skill folders for Codex and others:
+        <code>catalog</code>, <code>lookup</code>, <code>repo-walkthrough</code>. Name a reference and the agent
+        finds it; ask "is there a repo that does X?" and it searches your cards before the web.</p>
+    </div>
+    <div>
+      <h2>Safe by default</h2>
+      <ul class="plain">
+        <li><b>Fail closed.</b> Company links stay out of a personal hub; an unreadable filter adds nothing.</li>
+        <li><b>Nothing runs.</b> Clones are shallow, with git hooks off and no install scripts.</li>
+        <li><b>Your files.</b> Cards are Markdown with frontmatter; open them in any editor or Obsidian.</li>
+        <li><b>Tags with evidence.</b> Every tag records why, from rules first and a model second.</li>
+      </ul>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="Collect, catalog and look up scattered references: bookmarks, stars, links and files become Markdown cards you and your agents can use.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<meta property="og:title" content="magnest">
+<meta property="og:description" content="Scattered references settle into cards you, and your agents, can actually use.">
+<meta property="og:image" content="assets/logo.png">
+<style>
+  :root {
+    --bg: #0b0e14; --panel: #121722; --line: #222a3a; --text: #d8dee9; --dim: #8a93a6;
+    --teal: #2fd3c1; --blue: #3f8cff; --indigo: #2557c9; --white: #f2f4f8;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); }
+  a { color: var(--teal); text-underline-offset: 3px; }
+  a:hover { color: var(--white); }
+  header.top { position: sticky; top: 0; z-index: 2; backdrop-filter: blur(8px);
+    background: color-mix(in srgb, var(--bg) 85%, transparent); border-bottom: 1px solid var(--line); }
+  header.top nav { max-width: 1040px; margin: 0 auto; padding: 12px 24px; display: flex; gap: 24px; align-items: center; }
+  header.top .brand { display: flex; gap: 10px; align-items: center; color: var(--white); text-decoration: none;
+    font: 600 15px var(--mono); letter-spacing: .04em; }
+  header.top .brand img { width: 24px; height: 24px; image-rendering: pixelated; }
+  header.top .links { margin-left: auto; display: flex; gap: 20px; font-size: 14px; }
+  header.top .links a { color: var(--dim); text-decoration: none; }
+  header.top .links a:hover, header.top .links a[aria-current] { color: var(--white); }
+  main { max-width: 1040px; margin: 0 auto; padding: 0 24px 96px; }
+  .pixel { image-rendering: pixelated; }
+  code, pre, kbd { font-family: var(--mono); font-size: .88em; }
+  :not(pre) > code { background: var(--panel); border: 1px solid var(--line); padding: .1em .35em; border-radius: 4px; }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; overflow-x: auto; line-height: 1.5; }
+  section, [id] { scroll-margin-top: 72px; }
+  @media (max-width: 560px) {
+    header.top nav { padding: 12px 16px; gap: 12px; }
+    header.top .links { gap: 14px; }
+    header.top .links .wide { display: none; }
+    main { padding: 0 16px 72px; }
+  }
+  footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; }
+  footer div { max-width: 1040px; margin: 0 auto; padding: 24px; display: flex; gap: 16px; flex-wrap: wrap; }
+  footer a { color: var(--dim); }
+  {{css}}
+</style>
+</head>
+<body>
+<header class="top"><nav>
+  <a class="brand" href="./"><img src="assets/logo.svg" alt="">magnest</a>
+  <div class="links">
+    <a href="./" {{nav-home}}>Home</a>
+    <a href="docs.html" {{nav-docs}}>Docs</a>
+    <a class="wide" href="https://github.com/everfunc/magnest/releases">Releases</a>
+    <a href="https://github.com/everfunc/magnest">GitHub</a>
+  </div>
+</nav></header>
+<main>
+{{content}}
+</main>
+<footer><div>
+  <span>magnest by <a href="https://github.com/everfunc">everfunc</a></span>
+  <span>MIT licensed</span>
+  <a href="https://github.com/everfunc/magnest/blob/main/CHANGELOG.md">Changelog</a>
+</div></footer>
+</body>
+</html>

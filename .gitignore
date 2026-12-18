@@ -5,5 +5,5 @@ coverage/
 .superpowers/
 .omc/
 __pycache__/
-.DS_Store
 dist/
+_site/
