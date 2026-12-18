@@ -1,5 +1,5 @@
-{"version":3,"term":{"cols":100,"rows":30},"timestamp":1797584284,"idle_time_limit":1.0,"command":"magnest clone effect-ts/effect","env":{"SHELL":"/bin/zsh"}}
-[0.056, "o", "\u001b[0G\u001b[2K\u001b[J"]
-[0.016, "o", "\u001b[0G\u001b[2K\u001b[J"]
-[4.043, "o", "updated effect-ts/effect @ 85b93c0 (107696 KB)\r\ntags: lang:typescript, lib:effect, repo:monorepo, runtime:deno, tool:changesets, tool:vitest\r\ncandidates: runtime:node 0.5\r\nunmapped topics: cli, clustering, concurrency, dependency-injection, effect, error-handling, javascript, observability, opentelemetry, platform, schema, typescript, workflows\r\ntier 2 skipped: no key (TYPESAFE_API_KEY or Keychain \"typesafe-api\")\r\nno card yet\r\n"]
+{"version":3,"term":{"cols":100,"rows":30},"timestamp":1797585750,"idle_time_limit":1.0,"command":"magnest clone effect-ts/effect","env":{"SHELL":"/bin/zsh"}}
+[0.048, "o", "\u001b[0G\u001b[2K\u001b[J"]
+[0.015, "o", "\u001b[0G\u001b[2K\u001b[J"]
+[3.958, "o", "updated effect-ts/effect @ 85b93c0 (107696 KB)\r\ntags: lang:typescript, lib:effect, repo:monorepo, runtime:deno, tool:changesets, tool:vitest\r\ncandidates: runtime:node 0.5\r\nunmapped topics: cli, clustering, concurrency, dependency-injection, effect, error-handling, javascript, observability, opentelemetry, platform, schema, typescript, workflows\r\ntier 2 skipped: no key (TYPESAFE_API_KEY or Keychain \"typesafe-api\")\r\nno card yet\r\n"]
 [0.003, "x", "0"]

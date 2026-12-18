@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/terminal.svg" width="900" alt="magnest in a terminal: the pixel banner, then clone with tags, re-tag and validate">
+<img src="assets/banner.svg" width="760" alt="magnest: a pixel magpie perched on layers of sediment beside the MAGNEST wordmark, teal to indigo">
 
-**Turn the links you hoard into a knowledge hub your coding agent can actually use.**
+**Scattered references settle into cards you, and your agents, can actually use.**
 
 Bookmarks, GitHub stars, links shared from your phone, local repos and files → one folder of Markdown cards
 that Claude Code and Codex search mid-task, plus shallow clones of the repos worth reading deeply.
@@ -10,7 +10,7 @@ that Claude Code and Codex search mid-task, plus shallow clones of the repos wor
 <p>
 <img alt="Deno 2" src="https://img.shields.io/badge/Deno-2.x-000000?style=for-the-badge&logo=deno&logoColor=white">
 <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
-<img alt="Tests" src="https://img.shields.io/badge/tests-115%20passing-2ea44f?style=for-the-badge&logo=checkmarx&logoColor=white">
+<img alt="Tests" src="https://img.shields.io/badge/tests-133%20passing-2ea44f?style=for-the-badge&logo=checkmarx&logoColor=white">
 </p>
 <p>
 <img alt="Claude Code" src="https://img.shields.io/badge/Claude%20Code-skills-D97757?style=flat-square&logo=anthropic&logoColor=white">
@@ -25,6 +25,8 @@ that Claude Code and Codex search mid-task, plus shallow clones of the repos wor
 <img alt="Hooks off" src="https://img.shields.io/badge/clones-hooks%20off%20·%20nothing%20runs-e67e22?style=flat-square">
 <img alt="Noisy-OR" src="https://img.shields.io/badge/tags-noisy--OR%20%2B%20decision%20model-0a66c2?style=flat-square">
 </p>
+
+<img src="assets/terminal.svg" width="900" alt="magnest in a terminal: the pixel banner, then clone with tags, re-tag and validate">
 
 <sub><a href="#quickstart">Quickstart</a> · <a href="#commands">Commands</a> ·
 <a href="#tags-two-tiers-always-with-evidence">Tags</a> · <a href="#safety-by-default">Safety</a> ·
@@ -304,3 +306,7 @@ deno task magnest <command>      # run from the checkout
 
 Adding a source type: `src/sources/<type>.ts`, a case in `src/sources/registry.ts`, an entry in
 `config.schema.json`, tests next to the file (`<name>_test.ts`).
+
+The mark (terminal banner, `assets/logo.svg`, `assets/logo.png`, `assets/banner.svg`) is one pixel grid in
+`src/banner.ts`: edit `MAGPIE` or `PALETTE`, then `deno run -A assets/logo.ts`. The README demo is a real
+recording: `python3 assets/terminal.py --record` (needs asciinema 3), then `python3 assets/terminal.py`.

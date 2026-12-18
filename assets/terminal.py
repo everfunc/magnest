@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CASTS = os.path.join(HERE, "casts")
 # What the demo runs. Keep outputs free of private paths and company data.
 STEPS = [
-    "magnest --help | head -7",
+    "magnest --help | head -11",
     "magnest clone effect-ts/effect",
     "magnest tag alchemy-run/alchemy --dry-run",
     "magnest validate",
@@ -25,6 +25,7 @@ STEPS = [
 COLS, ROWS = 100, 30
 
 W, CW, LH, X0, Y0 = 900, 8.45, 20, 22, 66  # width, char width, line height, margins
+BH = 17  # banner row height: two 8.5px pixels per cell, close to square with CW
 FONT = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace"
 PROMPT = [("~/refs", "#7dcfff"), (" ❯ ", "#bb9af7")]
 FG, DIM = "#c0caf5", "#565f89"
@@ -36,8 +37,9 @@ def record():
     os.makedirs(CASTS, exist_ok=True)
     for i, cmd in enumerate(STEPS):
         out = os.path.join(CASTS, f"{i:02}.cast")
+        env = {**os.environ, "FORCE_COLOR": "1", "COLORTERM": "truecolor", "COLUMNS": str(COLS)}  # colour through the pipe
         subprocess.run(["asciinema", "rec", "--headless", "--overwrite", "--window-size", f"{COLS}x{ROWS}",
-                        "--idle-time-limit", "1", "-c", cmd, out], check=True)
+                        "--idle-time-limit", "1", "-c", cmd, out], check=True, env=env)
         print(f"recorded {out}")
 
 
@@ -49,22 +51,89 @@ def read_cast(path):
     with open(path) as f:
         header = json.loads(f.readline())
         events = [json.loads(l) for l in f if l.strip()]
-    t, lines, buf = 0.0, [], ""
+    t, lines, buf, raw, held = 0.0, [], "", "", ""
     for ev in events:
         t = t + ev[0] if header.get("version") == 3 else ev[0]  # v3: intervals, v2: absolute times
         if ev[1] != "o":
             continue
-        for ch in ANSI.sub("", ev[2]):
-            if ch == "\n":
-                lines.append((t, buf.expandtabs(8)))
-                buf = ""
-            elif ch == "\r":
-                pass  # \r\n endings; progress redraws are rare in magnest
-            else:
-                buf += ch
+        data = held + ev[2]
+        cut = re.search(r"\x1b[^A-Za-z]*$", data)  # an escape split across two events: finish it next time
+        held, data = (data[cut.start():], data[:cut.start()]) if cut else ("", data)
+        for part in re.split(r"(\x1b\[[0-9;]*m)", data):
+            if re.fullmatch(r"\x1b\[[0-9;]*m", part):  # colour: keep; cursor moves fall to ANSI.sub below
+                raw += part
+                continue
+            for ch in ANSI.sub("", part):
+                if ch == "\n":
+                    lines.append((t, buf.expandtabs(8), raw))
+                    buf, raw = "", ""
+                elif ch == "\r":
+                    pass  # \r\n endings; progress redraws are rare in magnest
+                else:
+                    buf += ch
+                    raw += ch
     if buf.strip():
-        lines.append((t, buf.expandtabs(8)))
+        lines.append((t, buf.expandtabs(8), raw))
     return lines
+
+
+SGR = re.compile(r"\x1b\[([0-9;]*)m")
+
+
+def xterm(n):
+    """xterm-256 index → hex."""
+    if n >= 232:
+        v = 8 + (n - 232) * 10
+        return f"#{v:02x}{v:02x}{v:02x}"
+    n -= 16
+    lv = [0, 95, 135, 175, 215, 255]
+    return "#" + "".join(f"{lv[c]:02x}" for c in (n // 36, n // 6 % 6, n % 6))
+
+
+def cells(raw):
+    """[(char, fg, bg)] for one line that may carry truecolor or 256-colour SGR codes."""
+    out, fg, bg, pos = [], None, None, 0
+    for m in SGR.finditer(raw + "\x1b[m"):
+        out += [(c, fg, bg) for c in raw[pos:m.start()]]
+        pos = m.end()
+        p = [int(x) for x in m.group(1).split(";") if x] or [0]
+        i = 0
+        while i < len(p):
+            if p[i] == 0:
+                fg = bg = None
+            elif p[i] in (38, 48) and p[i + 1] == 2:
+                c = "#%02x%02x%02x" % tuple(p[i + 2:i + 5])
+                fg, bg = (c, bg) if p[i] == 38 else (fg, c)
+                i += 4
+            elif p[i] in (38, 48) and p[i + 1] == 5:
+                c = xterm(p[i + 2])
+                fg, bg = (c, bg) if p[i] == 38 else (fg, c)
+                i += 2
+            i += 1
+    return out
+
+
+def pixel_row(raw, y, h):
+    """A banner row as crisp rects: ▀ top half, ▄ bottom half, █ full; other characters stay text."""
+    parts, text = [], []
+    for i, (ch, fg, bg) in enumerate(cells(raw)):
+        x = X0 + i * CW
+        if ch in "▀▄█":
+            top, bot = {"▀": (fg, bg), "▄": (bg, fg), "█": (fg, fg)}[ch]
+            for col, dy in ((top, 0), (bot, h / 2)):
+                if col:
+                    parts.append(f'<rect x="{x:.2f}" y="{y + dy:.2f}" width="{CW + 0.05:.2f}" height="{h / 2 + 0.05:.2f}" fill="{col}"/>')
+        elif ch != " ":
+            text.append((i, ch))
+    if text:  # e.g. the tagline beside the sediment
+        start = text[0][0]
+        parts.append(f'<text x="{X0 + start * CW:.2f}" y="{y + h - 4:.2f}" fill="{FG}" xml:space="preserve">'
+                     f'{esc(plain_from(raw)[start:].rstrip())}</text>')
+    return "".join(parts)
+
+
+def plain_from(raw):
+    return "".join(c for c, _, _ in cells(raw))
 
 
 TOKEN = re.compile(
@@ -106,14 +175,14 @@ def render():
             t0 = out[0][0]
             span = max(out[-1][0] - t0, 1e-6)
             k = min(1.0, STEP_OUT / span)
-            banner_rows = sum(1 for _, x in out if any(c in x for c in "▀▄█")) if cmd.startswith("magnest --help") else 0
-            for j, (lt, text) in enumerate(out):
+            banner_rows = sum(1 for _, x, _ in out if any(c in x for c in "▀▄█")) if cmd.startswith("magnest --help") else 0
+            for j, (lt, text, raw) in enumerate(out):
                 text = text.rstrip()
                 if len(text) > COLS:
                     text = text[:COLS - 1] + "…"
                 kind = "banner" if j < banner_rows else "out"
-                items.append((kind, y, t_enter + 0.25 + (lt - t0) * k, text))
-                y += LH - (3 if kind == "banner" else 0)
+                items.append((kind, y, t_enter + 0.25 + (lt - t0) * k, raw if kind == "banner" else text))
+                y += BH if kind == "banner" else LH
             t = items[-1][2] + PAUSE
         else:
             t = t_enter + PAUSE
@@ -144,8 +213,7 @@ def render():
                         f'keyTimes="0;{kt(t0)};{kt(t2 + 0.3)}" calcMode="discrete" dur="{total:.2f}s" '
                         f'repeatCount="indefinite"/></rect>')
         elif kind == "banner":
-            body.append(f'<text x="{X0 + 6}" y="{yy}" fill="url(#lol)" font-weight="700" opacity="0" '
-                        f'xml:space="preserve">{esc(text)}{show(tt)}</text>')
+            body.append(f'<g opacity="0" shape-rendering="crispEdges">{show(tt)}{pixel_row(text, yy - 13, BH)}</g>')
         elif kind == "out":
             body.append(f'<text x="{X0}" y="{yy}" opacity="0" xml:space="preserve">{tspans(spans(text))}{show(tt)}</text>')
         else:  # idle prompt, blinking cursor
@@ -156,9 +224,6 @@ def render():
 
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="magnest in a terminal (recorded with asciinema): {esc("; ".join(STEPS))}">
 <defs>
-  <linearGradient id="lol" gradientUnits="userSpaceOnUse" x1="{X0}" y1="0" x2="{X0 + 360}" y2="0">
-    <stop offset="0" stop-color="#9ece6a"/><stop offset=".35" stop-color="#7dcfff"/><stop offset=".7" stop-color="#bb9af7"/><stop offset="1" stop-color="#f7768e"/>
-  </linearGradient>
   <filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-opacity=".35"/></filter>
 </defs>
 <rect x="6" y="4" width="{W - 12}" height="{H - 14}" rx="12" fill="#1a1b26" stroke="#2a2e42" filter="url(#sh)"/>
@@ -176,5 +241,23 @@ def render():
     print(f"terminal.svg: {len(items)} rows, {total:.1f}s loop, {H}px tall")
 
 
+def read_cast_text(s):
+    """The raw line read_cast keeps for one output event (used by check)."""
+    import tempfile
+    with tempfile.NamedTemporaryFile("w", suffix=".cast", delete=False) as f:
+        f.write(json.dumps({"version": 3}) + "\n" + json.dumps([0.1, "o", s]) + "\n")
+    return read_cast(f.name)[0][2]
+
+
+def check():
+    c = cells("\x1b[38;2;47;211;193m\x1b[48;2;37;87;201m▀\x1b[0m \x1b[38;5;45m▄\x1b[0mok")
+    assert c[0] == ("▀", "#2fd3c1", "#2557c9"), c[0]
+    assert c[1] == (" ", None, None) and c[2] == ("▄", "#00d7ff", None) and c[3] == ("o", None, None), c
+    assert xterm(232) == "#080808" and xterm(16) == "#000000"
+    assert read_cast_text("\x1b[0G\x1b[2K\x1b[38;2;1;2;3m▀\x1b[0m\n") == "\x1b[38;2;1;2;3m▀\x1b[0m"
+    assert 'fill="#2fd3c1"' in pixel_row("\x1b[38;2;47;211;193m█\x1b[0m tag", 0, 17)
+    print("ok")
+
+
 if __name__ == "__main__":
-    record() if "--record" in sys.argv else render()
+    check() if "--check" in sys.argv else record() if "--record" in sys.argv else render()
