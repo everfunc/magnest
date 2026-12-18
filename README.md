@@ -10,7 +10,7 @@ that Claude Code and Codex search mid-task, plus shallow clones of the repos wor
 <p>
 <img alt="Deno 2" src="https://img.shields.io/badge/Deno-2.x-000000?style=for-the-badge&logo=deno&logoColor=white">
 <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
-<img alt="Tests" src="https://img.shields.io/badge/tests-150%20passing-2ea44f?style=for-the-badge&logo=checkmarx&logoColor=white">
+<img alt="Tests" src="https://img.shields.io/badge/tests-158%20passing-2ea44f?style=for-the-badge&logo=checkmarx&logoColor=white">
 </p>
 <p>
 <img alt="Claude Code" src="https://img.shields.io/badge/Claude%20Code-skills-D97757?style=flat-square&logo=anthropic&logoColor=white">
