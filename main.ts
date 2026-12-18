@@ -104,7 +104,7 @@ async function doctor(hub: string, cfg: HubConfig, env: Env, run: Runner, print:
   return rows.every((r) => r[1]) ? 0 : 1;
 }
 
-/** Exit 0: one card, 1: none, 2: several (listed; pick one by its slug or owner/repo). */
+/** Exit 0: one card, 1: none, 2: several (listed; pick one by its slug or owner/repo), 3: error. */
 async function show(
   q: string | undefined,
   flag: string | undefined,
@@ -115,12 +115,15 @@ async function show(
 ) {
   if (!q) {
     print(USAGE);
-    return 1;
+    return 3;
   }
   const registered = await listHubs(env);
   let hubs = registered;
   if (flag || !registered.length) {
     const path = await resolveHub({ flag, env, cwd });
+    await Deno.stat(path).catch(() => {
+      throw new Error(`hub not found: ${path}`);
+    });
     hubs = [{ name: registered.find((h) => h.path === path)?.name ?? basename(path), path }];
   }
   const withRepos = await Promise.all(hubs.map(async (h) => {
@@ -241,7 +244,13 @@ export async function run(
       print(JSON.stringify(await listHubs(env)));
       return 0;
     }
-    if (cmd === "show") return await show(sub, args.hub, args.json, env, cwd, print);
+    if (cmd === "show") {
+      // 1 must only mean "not saved": agents offer to add the card on 1
+      return await show(sub, args.hub, args.json, env, cwd, print).catch((e) => {
+        print(`error: ${(e as Error).message}`);
+        return 3;
+      });
+    }
     const hub = await resolveHub({ flag: args.hub, env, cwd });
     if (cmd === "where") {
       print(hub);

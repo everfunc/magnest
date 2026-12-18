@@ -115,7 +115,13 @@ Deno.test("show searches every registered hub; --json, ambiguity and misses", as
   assert(s.lines.join("\n").includes("2 cards match"));
   assertEquals(await run(["show", "alp", "--hub", a], s.env, s.home, s.print), 0); // --hub narrows
   assertEquals(await run(["show", "zzz"], s.env, s.home, s.print), 1);
-  assertEquals(await run(["show"], s.env, s.home, s.print), 1);
+  assertEquals(await run(["show"], s.env, s.home, s.print), 3); // usage error, not "not saved"
+});
+
+Deno.test("show exits 3 on a real error so 1 always means not saved", async () => {
+  const s = await sandbox(); // no hub registered, none in cwd
+  assertEquals(await run(["show", "alpha"], s.env, s.home, s.print), 3);
+  assertEquals(await run(["show", "alpha", "--hub", join(s.home, "missing")], s.env, s.home, s.print), 3);
 });
 
 Deno.test("doctor warns when magnest is not on PATH and says how to fix it", async () => {
