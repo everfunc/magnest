@@ -1,3 +1,5 @@
-{"version":3,"term":{"cols":100,"rows":30},"timestamp":1797500390,"idle_time_limit":1.0,"command":"hubcap --help | head -7","env":{"SHELL":"/bin/zsh"}}
-[0.943, "o", " _             _\r\n| |__   _   _ | |__    ___   __ _  _ __\r\n| '_ \\ | | | || '_ \\  / __| / _` || '_ \\\r\n| | | || |_| || |_) || (__ | (_| || |_) |\r\n|_| |_| \\__,_||_.__/  \\___| \\__,_|| .__/\r\n                                  |_|\r\nhubcap — collect, triage and look up reference material for coding agents\r\n"]
-[0.004, "x", "0"]
+{"version":3,"term":{"cols":100,"rows":30},"timestamp":1797584284,"idle_time_limit":1.0,"command":"magnest --help | head -7","env":{"SHELL":"/bin/zsh"}}
+[0.351, "o", "\u001b[0G\u001b[2K\u001b[J"]
+[0.045, "o", "\u001b[0G\u001b[2K\u001b[J"]
+[0.154, "o", "█▄ ▄█ ▄▀▀▀▄ ▄▀▀▀▀ █▄  █ █▀▀▀▀ ▄▀▀▀▀ ▀▀█▀▀\r\n█ ▀ █ █▄▄▄█ █ ▀▀█ █ ▀▄█ █▀▀▀   ▀▀▀▄   █  \r\n█   █ █   █ ▀▄▄▄▀ █   █ █▄▄▄▄ ▄▄▄▄▀   █  \r\nmagnest — collect, catalog and look up scattered references\r\n\r\n  magnest init [dir] [--name <name>] [--obsidian]\r\n                                          create (or adopt) a hub; never overwrites files;\r\n"]
+[0.002, "x", "0"]

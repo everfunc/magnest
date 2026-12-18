@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/terminal.svg" width="900" alt="magnest in a terminal: the banner, then collect, an agent lookup, and clone with tags">
+<img src="assets/terminal.svg" width="900" alt="magnest in a terminal: the pixel banner, then clone with tags, re-tag and validate">
 
 **Turn the links you hoard into a knowledge hub your coding agent can actually use.**
 
