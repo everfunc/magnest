@@ -1,6 +1,6 @@
 {
   "name": "magnest",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Collect, catalog and look up scattered references (repos, sites, posts, local files) so you and your agents can use them. Needs the magnest CLI.",
   "author": {
     "name": "everfunc"
