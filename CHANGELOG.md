@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/everfunc/magnest/compare/v0.1.0...v0.1.1) (2026-12-18)
+
+
+### Bug fixes
+
+* **show:** exit 3 on errors so exit 1 only means not saved ([fc6d3df](https://github.com/everfunc/magnest/commit/fc6d3dfc77522ac6a90eae1d4a36c495e8e29400))
+
 ## 0.1.0 (2026-12-18)
 
 
