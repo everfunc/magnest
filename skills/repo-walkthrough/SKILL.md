@@ -115,7 +115,7 @@ It must print `ok`: five parts, sections 0 to 39, opening sentences, the four-pa
 
 - Report and whiteboard where step 1 decided; the whiteboard sits at the top of the report (mermaid block, or `![[...]]` embed for excalidraw). Other links in the report are plain markdown links.
 - Front matter `card:` is `<hub dir name>/<slug>.md`, e.g. `myhub/unjs-citty.md`; `repo_type:` lists the ticked types.
-- Hub card: set `walkthrough: { path, commit, date }` (path relative to the hub when the report is inside it, else `~/...` or absolute), `level: 2`, update `checked_at` and `stars`, add the deep-read section (`## Deep read`, or the hub language's heading) with three one-line takeaways (no path; the field holds it), then `magnest validate` (it fails if `walkthrough.path` does not exist).
+- Hub card: set `walkthrough: { path, commit: "<sha>", date }` (quote the hash: YAML reads `1234e56` or `0123456` as a number) (path relative to the hub when the report is inside it, else `~/...` or absolute), `level: 2`, update `checked_at` and `stars`, add the deep-read section (`## Deep read`, or the hub language's heading) with three one-line takeaways (no path; the field holds it), then `magnest validate` (it fails if `walkthrough.path` does not exist).
 - Tell the requester what was not verified.
 
 ## Common mistakes

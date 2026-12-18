@@ -144,7 +144,7 @@ async function show(
     const cfg = await loadHubConfig(h.path, env).catch(() => null);
     return { ...h, repos: cfg ? reposDir(h.path, cfg) : undefined };
   }));
-  const hits = await findCards(withRepos, q, env);
+  const hits = await findCards(withRepos, q, env, (m) => console.error(`WARN ${m}`));
   if (json) print(JSON.stringify(hits, null, 2));
   else if (!hits.length) print(`no card matches "${q}"; add one with \`magnest queue add <url>\``);
   else if (hits.length === 1) print(formatShown(hits[0]));

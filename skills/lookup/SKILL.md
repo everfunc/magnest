@@ -18,7 +18,9 @@ The user names something ("walkthrough t3code", "use the orca ref", "like pingdo
 `magnest show <name>` before searching or guessing. It searches every hub and prints the card path, URL,
 summary, `walkthrough` report (path, commit, date; `MISSING` if the file is gone) and the local clone. Read
 the walkthrough report first, then the card, then the clone. `--json` gives the same as an array. Exit 2 lists
-several matches: pick by slug or `owner/repo`, or ask. Exit 1: not saved; offer to add it.
+several matches: pick by slug or `owner/repo`, or ask. Exit 1 with `no card matches`: not saved; offer to add
+it (an `error:` line instead means the command failed). `WARN hub …` on stderr: a registered hub is missing;
+results come from the others.
 
 ## Look up
 
