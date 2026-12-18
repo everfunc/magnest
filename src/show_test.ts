@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { findCards } from "./show.ts";
+import { findCards, formatShown } from "./show.ts";
 
 const card = (url: string, title: string, extra = "") =>
   `---\nschema: 1\nurl: ${url}\ntitle: ${title}\nkind: app\ndomain: [agent]\n${extra}---\n\nFirst line of summary.\n\n## Deep read\n`;
@@ -79,4 +79,50 @@ Deno.test("show finds nothing and skips _ dirs", async () => {
   await Deno.writeTextFile(join(h, "_repos.nosync", "zzz.md"), card("https://x.dev/zzz", "zzz"));
   assertEquals(await findCards([{ name: "t", path: h }], "zzz"), []);
   assert(!(await findCards([{ name: "t", path: h }], "orca"))[0].clone);
+});
+
+Deno.test("show survives a missing hub, duplicate hubs and a hub under a dot dir", async () => {
+  const h = await hub();
+  const warns: string[] = [];
+  const hits = await findCards(
+    [{ name: "gone", path: "/nonexistent/hub" }, { name: "t", path: h }, { name: "t2", path: h + "/" }],
+    "orca",
+    undefined,
+    (m) => warns.push(m),
+  );
+  assertEquals(hits.map((c) => c.title), ["orca"]);
+  assert(warns[0].includes("gone"));
+  const dotted = join(await Deno.makeTempDir(), ".local", "hub");
+  await Deno.mkdir(dotted, { recursive: true });
+  await Deno.writeTextFile(join(dotted, "a.md"), card("https://x.dev/a", "alpha"));
+  assertEquals((await findCards([{ name: "d", path: dotted }], "alpha")).length, 1);
+});
+
+Deno.test("show tolerates scalar domain/use and flags an unquoted numeric commit", async () => {
+  const h = await Deno.makeTempDir();
+  await Deno.writeTextFile(
+    join(h, "x.md"),
+    `---\nurl: https://x.dev/x\ntitle: x\ndomain: agent\nuse: idea\nwalkthrough: { path: w.md, commit: 1234e56 }\n---\n## Deep read\n\nLead.\n`,
+  );
+  const [c] = await findCards([{ name: "t", path: h }], "x");
+  assertEquals(c.domain, ["agent"]);
+  assertEquals(c.use, ["idea"]);
+  assertEquals(c.walkthrough?.commit, undefined);
+  assertEquals(c.walkthrough?.commit_unreadable, true);
+  assertEquals(c.summary, "Lead.");
+  assert(formatShown(c).includes("domain: agent"));
+});
+
+Deno.test("show normalises URL forms and refuses an empty query", async () => {
+  const h = await hub();
+  for (
+    const q of [
+      "https://github.com/stablyai/orca.git",
+      "github.com/stablyai/orca/tree/main",
+      "git@github.com:stablyai/orca.git",
+    ]
+  ) {
+    assertEquals((await findCards([{ name: "t", path: h }], q)).map((c) => c.title), ["orca"], q);
+  }
+  assertEquals(await findCards([{ name: "t", path: h }], "https://"), []);
 });
