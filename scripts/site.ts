@@ -3,6 +3,7 @@
 import { copy } from "@std/fs";
 import { join } from "@std/path";
 import { marked } from "marked";
+import { MAGPIE, PALETTE } from "../src/banner.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const BLOB = "https://github.com/everfunc/magnest/blob/main/";
@@ -32,6 +33,8 @@ export function docsHtml(readme: string): string {
 
 /** Pictures set between chapters: before the chapter with this id. */
 const PLATES: Record<string, string> = {
+  "what-you-get":
+    `<figure class="plate"><img src="img/nest-eggs-1907.jpg" width="1400" height="909" alt="A magpie's nest seen from above: a cup of fine twigs holding eight speckled eggs, inside a heap of sticks"><figcaption>A magpie's nest, Sweden, 27 April 1907.</figcaption></figure>`,
   "a-card":
     `<figure class="plate"><img src="img/wormianum-shelves.jpg" width="640" height="440" alt="Shelves in an engraved cabinet of curiosities, each labelled: Conchiliata, Varia, Animalium partes"><figcaption>Labelled shelves in Ole Worm's cabinet, 1655.</figcaption></figure>`,
   "tags-two-tiers-always-with-evidence":
@@ -92,6 +95,12 @@ export async function build(out: string) {
     page(layout, { title: "magnest docs", content: docsPage, active: "docs" }),
   );
   await copy(join(ROOT, "site/img"), join(out, "img"), { overwrite: true });
+  // the hero sky draws the terminal banner's magpie: one grid, one palette
+  const sky = await Deno.readTextFile(join(ROOT, "site/sky.js"));
+  await Deno.writeTextFile(
+    join(out, "sky.js"),
+    `const MAGPIE = ${JSON.stringify(MAGPIE)};\nconst PALETTE = ${JSON.stringify(PALETTE)};\n${sky}`,
+  );
   await Deno.writeTextFile(join(out, ".nojekyll"), "");
 }
 

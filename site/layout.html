@@ -9,43 +9,91 @@
 <meta property="og:title" content="magnest">
 <meta property="og:description" content="Scattered references settle into cards you, and your agents, can actually use.">
 <meta property="og:image" content="https://everfunc.github.io/magnest/assets/logo.png">
+<script>
+  // theme before first paint: light, dark, or the system's (no attribute)
+  (() => { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; })();
+</script>
 <style>
   :root {
-    --bg: #0d0c1d; --panel: #15142b; --line: #26244a; --text: #d8dee9; --dim: #8a93a6;
-    --teal: #2fd3c1; --blue: #3f8cff; --indigo: #2557c9; --white: #f2f4f8;
-    --accent: var(--teal); --radius: 2px; /* pixel art: corners stay square */
+    --teal: #2fd3c1; --blue: #3f8cff; --indigo: #2557c9;
+    --radius: 2px; /* pixel art: corners stay square */
     --sediment: linear-gradient(90deg, #2fd3c1 0 33%, #3f8cff 0 66%, #2557c9 0); /* taste-skill-ignore: hard stops, three flat bands of the brand strata, no fade */
     --mono: /* taste-skill-ignore: code blocks and the wordmark */ ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-    --sans: ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+    --serif: "Iowan Old Style", "Charter", "Bitstream Charter", "Source Serif 4", "Source Serif Pro", Georgia, Cambria, serif;
+    /* light */
+    color-scheme: light;
+    --bg: #f5f7fc; --panel: #e8ecf6; --line: #cfd6e6; --text: #1b2233; --dim: #4f5a72; --strong: #0b1020;
+    --accent: #1f5fd6; --on-accent: #ffffff;
+    --sky-mode: light; --sky-1: #a9bbe2; --sky-2: #bccae9; --sky-3: #d0daf0; --sky-4: #e3e9f6;
+    --sky-star: #ffffff; --sky-cloud: #ffffff; --sky-cloud-shade: #dfe6f5; --sky-orb: #fff4c9;
+    --sky-hill-far: #c8d3ec; --sky-hill-near: #dbe3f3;
+    --sky-twig: #463b52; --sky-twig-light: #6d5f78; --sky-gold: #e8a91f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0d0f1f; --panel: #161a33; --line: #272c4e; --text: #d8dee9; --dim: #959eb3; --strong: #f2f4f8;
+      --accent: #5b9bff; --on-accent: #071127;
+      --sky-mode: dark; --sky-1: #121a3d; --sky-2: #1b2752; --sky-3: #273768; --sky-4: #34477e;
+      --sky-star: #e9eeff; --sky-cloud: #c9d4f2; --sky-cloud-shade: #8f9fce; --sky-orb: #dfe6ff;
+      --sky-hill-far: #1f2a55; --sky-hill-near: #161d3d;
+      --sky-twig: #090c1d; --sky-twig-light: #232a52; --sky-gold: #ffd76a;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0d0f1f; --panel: #161a33; --line: #272c4e; --text: #d8dee9; --dim: #959eb3; --strong: #f2f4f8;
+    --accent: #5b9bff; --on-accent: #071127;
+    --sky-mode: dark; --sky-1: #121a3d; --sky-2: #1b2752; --sky-3: #273768; --sky-4: #34477e;
+    --sky-star: #e9eeff; --sky-cloud: #c9d4f2; --sky-cloud-shade: #8f9fce; --sky-orb: #dfe6ff;
+    --sky-hill-far: #1f2a55; --sky-hill-near: #161d3d;
+      --sky-twig: #090c1d; --sky-twig-light: #232a52; --sky-gold: #ffd76a;
   }
   * { box-sizing: border-box; }
-  html { color-scheme: dark; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); }
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--text); font: 17px/1.6 var(--serif); }
   a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: from-font; }
-  a:hover { color: var(--white); }
+  a:hover { color: var(--strong); }
   header.top { position: sticky; top: 0; z-index: 2; background: var(--bg); }
   header.top nav { max-width: 1040px; margin: 0 auto; padding: 12px 24px; display: flex; gap: 24px; align-items: center; }
-  header.top .brand { display: flex; gap: 10px; align-items: center; color: var(--white); text-decoration: none;
+  header.top .brand { display: flex; gap: 10px; align-items: center; color: var(--strong); text-decoration: none;
     font: 600 15px var(--mono); letter-spacing: .04em; }
   header.top .brand img { width: 24px; height: 24px; image-rendering: pixelated; }
-  header.top .links { margin-left: auto; display: flex; gap: 20px; font-size: 14px; }
+  header.top .links { margin-left: auto; display: flex; gap: 20px; font-size: 15px; align-items: center; }
+  .theme { display: flex; gap: 2px; background: var(--panel); border-radius: var(--radius); padding: 2px; }
+  .theme button { width: 30px; height: 28px; display: grid; place-items: center; border: 0; background: none; color: var(--dim);
+    border-radius: var(--radius); cursor: pointer; transition-property: color, background-color, scale; transition-duration: 150ms; }
+  .theme button:hover { color: var(--strong); }
+  .theme button[aria-pressed="true"] { background: var(--bg); color: var(--strong); }
+  .theme button:active { scale: 0.96; }
+  .theme svg { width: 16px; height: 16px; }
   header.top .links a { color: var(--dim); text-decoration: none; }
-  header.top .links a:hover, header.top .links a[aria-current] { color: var(--white); }
+  header.top .links a:hover, header.top .links a[aria-current] { color: var(--strong); }
   main { max-width: 1040px; margin: 0 auto; padding: 0 24px 96px; }
   .pixel { image-rendering: pixelated; }
   code, pre, kbd { font-family: var(--mono); font-size: .88em; }
   :not(pre) > code { background: var(--panel); padding: .1em .35em; border-radius: var(--radius); }
   pre { background: var(--panel); border-radius: var(--radius); padding: 16px 18px; overflow-x: auto; line-height: 1.5; }
   section, [id] { scroll-margin-top: 72px; }
-  .skip { position: absolute; left: 16px; top: -48px; z-index: 3; background: var(--accent); color: #04201c;
+  .skip { position: absolute; left: 16px; top: -48px; z-index: 3; background: var(--accent); color: var(--on-accent);
     padding: 8px 12px; border-radius: var(--radius); font-weight: 600; text-decoration: none; }
   .skip:focus-visible { top: 12px; }
   h1, h2, h3 { line-height: 1.2; }
+  /* the hero: a full-bleed pixel sky (sky.js) that fades into the page */
+  .sky-band { position: relative; height: 440px; width: 100vw; margin-inline: calc(50% - 50vw);
+    mask-image: linear-gradient(#000 0 58%, transparent 100%); -webkit-mask-image: linear-gradient(#000 0 58%, transparent 100%); }
+  .sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  @media (max-width: 760px) { .sky-band { height: 300px; } }
   .strata { height: 6px; background: var(--sediment); opacity: .9; }
   @media (max-width: 560px) {
     header.top nav { padding: 12px 16px; gap: 12px; }
     header.top .links { gap: 14px; }
     header.top .links .wide { display: none; }
+    .theme button { width: 26px; }
+  }
+  @media (max-width: 400px) {
+    /* logo only; the name stays for screen readers */
+    .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     main { padding: 0 16px 72px; }
   }
   footer { color: var(--dim); font-size: 14px; }
@@ -57,12 +105,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><nav>
-  <a class="brand" href="./"><img src="assets/logo.svg" alt="">magnest</a>
+  <a class="brand" href="./"><img src="assets/logo.svg" alt=""><span class="brand-name">magnest</span></a>
   <div class="links">
-    <a href="./" {{nav-home}}>Home</a>
+    <a class="wide" href="./" {{nav-home}}>Home</a>
     <a href="docs.html" {{nav-docs}}>Docs</a>
     <a class="wide" href="https://github.com/everfunc/magnest/releases">Releases</a>
     <a href="https://github.com/everfunc/magnest">GitHub</a>
+    <div class="theme" role="group" aria-label="Theme">
+      <button type="button" data-set="light" aria-label="Light theme"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3"/></svg></button>
+      <button type="button" data-set="dark" aria-label="Dark theme"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z"/></svg></button>
+      <button type="button" data-set="system" aria-label="System theme"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2.5" width="13" height="9" rx="1"/><path d="M5.5 14h5M8 11.5V14"/></svg></button>
+    </div>
   </div>
 </nav></header>
 <main id="main">
@@ -74,5 +127,22 @@
   <span>MIT licensed</span>
   <a href="https://github.com/everfunc/magnest/blob/main/CHANGELOG.md">Changelog</a>
 </div></footer>
+<script src="sky.js"></script>
+<script>
+  for (const b of document.querySelectorAll(".theme button")) {
+    const sync = () => {
+      const t = localStorage.getItem("theme") ?? "system";
+      for (const x of document.querySelectorAll(".theme button")) x.setAttribute("aria-pressed", String(x.dataset.set === t));
+    };
+    b.addEventListener("click", () => {
+      const t = b.dataset.set;
+      if (t === "system") { localStorage.removeItem("theme"); delete document.documentElement.dataset.theme; }
+      else { localStorage.setItem("theme", t); document.documentElement.dataset.theme = t; }
+      sync();
+      document.dispatchEvent(new Event("themechange"));
+    });
+    sync();
+  }
+</script>
 </body>
 </html>
