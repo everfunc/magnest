@@ -8,14 +8,14 @@
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <meta property="og:title" content="magnest">
 <meta property="og:description" content="Scattered references settle into cards you, and your agents, can actually use.">
-<meta property="og:image" content="assets/logo.png">
+<meta property="og:image" content="https://everfunc.github.io/magnest/assets/logo.png">
 <style>
   :root {
     --bg: #0d0c1d; --panel: #15142b; --line: #26244a; --text: #d8dee9; --dim: #8a93a6;
     --teal: #2fd3c1; --blue: #3f8cff; --indigo: #2557c9; --white: #f2f4f8;
     --accent: var(--teal); --radius: 2px; /* pixel art: corners stay square */
-    --sediment: linear-gradient(90deg, #2fd3c1 0 33%, #3f8cff 0 66%, #2557c9 0);
-    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sediment: linear-gradient(90deg, #2fd3c1 0 33%, #3f8cff 0 66%, #2557c9 0); /* taste-skill-ignore: hard stops, three flat bands of the brand strata, no fade */
+    --mono: /* taste-skill-ignore: code blocks and the wordmark */ ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
     --sans: ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
@@ -23,8 +23,7 @@
   body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); }
   a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: from-font; }
   a:hover { color: var(--white); }
-  header.top { position: sticky; top: 0; z-index: 2; backdrop-filter: blur(8px);
-    background: color-mix(in srgb, var(--bg) 85%, transparent); border-bottom: 1px solid var(--line); }
+  header.top { position: sticky; top: 0; z-index: 2; background: var(--bg); }
   header.top nav { max-width: 1040px; margin: 0 auto; padding: 12px 24px; display: flex; gap: 24px; align-items: center; }
   header.top .brand { display: flex; gap: 10px; align-items: center; color: var(--white); text-decoration: none;
     font: 600 15px var(--mono); letter-spacing: .04em; }
@@ -35,8 +34,8 @@
   main { max-width: 1040px; margin: 0 auto; padding: 0 24px 96px; }
   .pixel { image-rendering: pixelated; }
   code, pre, kbd { font-family: var(--mono); font-size: .88em; }
-  :not(pre) > code { background: var(--panel); border: 1px solid var(--line); padding: .1em .35em; border-radius: var(--radius); }
-  pre { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; overflow-x: auto; line-height: 1.5; }
+  :not(pre) > code { background: var(--panel); padding: .1em .35em; border-radius: var(--radius); }
+  pre { background: var(--panel); border-radius: var(--radius); padding: 16px 18px; overflow-x: auto; line-height: 1.5; }
   section, [id] { scroll-margin-top: 72px; }
   .skip { position: absolute; left: 16px; top: -48px; z-index: 3; background: var(--accent); color: #04201c;
     padding: 8px 12px; border-radius: var(--radius); font-weight: 600; text-decoration: none; }

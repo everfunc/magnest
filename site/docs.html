@@ -1,0 +1,118 @@
+<style>
+  .dochead { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); gap: 56px; align-items: center; padding: 64px 0 120px; }
+  .dochead h1 { font: 700 clamp(48px, 7.4vw, 112px)/0.92 var(--sans); letter-spacing: -0.045em; color: var(--white); margin: 0 0 28px; }
+  .dochead .lede { font-size: 21px; line-height: 1.45; color: var(--text); margin: 0 0 36px; max-width: 30ch; text-wrap: pretty; }
+  .dochead figure { margin: 0; }
+  .dochead img { display: block; width: 100%; height: auto; filter: grayscale(1) contrast(1.05); }
+  figcaption { color: var(--dim); font-size: 14px; margin-top: 10px; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 0; }
+  .actions a { padding: 12px 20px; border-radius: var(--radius); text-decoration: none; font-weight: 600;
+    transition-property: scale, background-color, color; transition-duration: 150ms; }
+  .actions a:active { scale: 0.96; }
+  .actions .primary { background: var(--accent); color: #04201c; }
+  .actions .primary:hover { background: var(--white); }
+  .actions .ghost { background: var(--panel); color: var(--white); }
+  .actions .ghost:hover { background: var(--line); }
+
+  .docgrid { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 64px; }
+  /* text keeps a reading measure; pictures run to the right margin */
+  .doc section > * { max-width: 66ch; }
+  .doc section > pre, .doc section > table { max-width: 100%; }
+  .toc { position: sticky; top: 80px; align-self: start; max-height: calc(100vh - 100px); overflow: auto; font-size: 14px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .toc a { display: block; padding: 6px 12px; color: var(--dim); text-decoration: none; border-radius: var(--radius);
+    transition-property: background-color, color; transition-duration: 150ms; }
+  .toc a:hover { color: var(--white); }
+  .toc a[aria-current="true"] { background: var(--panel); color: var(--accent); }
+
+  .doc section { padding-top: 24px; margin-bottom: 96px; }
+  .doc h2 { font-size: 34px; letter-spacing: -0.02em; line-height: 1.1; margin: 0 0 24px; color: var(--white); }
+  .doc h3 { font-size: 21px; margin: 40px 0 12px; color: var(--white); }
+  .doc p, .doc li { font-size: 17px; }
+  .doc img { max-width: 100%; height: auto; }
+  .doc pre { position: relative; border: 0; background: var(--panel); }
+  .doc :not(pre) > code { border: 0; background: var(--panel); }
+  .doc table { border-collapse: collapse; display: block; overflow-x: auto; margin: 20px 0; font-size: 14px; }
+  .doc th, .doc td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  .doc th { background: var(--panel); }
+  .doc blockquote { margin: 20px 0; padding: 12px 20px; background: var(--panel); color: var(--text); }
+  .doc figure.plate { margin: 0 0 96px; }
+  .doc figure.plate img { display: block; width: 100%; filter: grayscale(1) contrast(1.05); }
+  .copy { position: absolute; top: 8px; right: 8px; font: 600 12px var(--sans); color: var(--white); background: var(--line);
+    border: 0; border-radius: var(--radius); padding: 6px 10px; cursor: pointer; opacity: 0;
+    transition-property: opacity, background-color; transition-duration: 150ms; }
+  .doc pre:hover .copy, .copy:focus-visible { opacity: 1; }
+  .copy:active { scale: 0.96; }
+  .credits { color: var(--dim); font-size: 13px; margin: 0 0 0 264px; padding: 0 0 48px; max-width: 66ch; }
+  @media (max-width: 1000px) { .credits { margin-left: 0; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .js .rise { opacity: 0; translate: 0 24px; transition: opacity 600ms cubic-bezier(0.2, 0, 0, 1), translate 600ms cubic-bezier(0.2, 0, 0, 1); transition-delay: calc(var(--i, 0) * 75ms); }
+    .js .rise.in { opacity: 1; translate: 0 0; }
+    .dochead img { animation: settle 1400ms cubic-bezier(0.2, 0, 0, 1) both; }
+    @keyframes settle { from { scale: 1.06; opacity: 0; } to { scale: 1; opacity: 1; } }
+  }
+  @media (max-width: 1000px) {
+    .docgrid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .toc { display: none; }
+  }
+  @media (max-width: 760px) {
+    .dochead { grid-template-columns: 1fr; gap: 32px; padding: 40px 0 72px; }
+    .doc h2 { font-size: 28px; }
+    .doc section { margin-bottom: 72px; }
+  }
+  @media (hover: none) { .copy { opacity: 1; } }
+</style>
+
+<header class="dochead">
+  <div>
+    <h1>magnest docs</h1>
+    <p class="lede">How to gather bookmarks, stars, links and files into Markdown cards, sort them, and let your agents find them mid-task.</p>
+    <p class="actions"><a class="primary" href="#quickstart">Start with the quickstart</a><a class="ghost" href="#commands">All commands</a></p>
+  </div>
+  <figure>
+    <img src="img/nest-eggs-1907.jpg" width="1400" height="909" alt="A magpie's nest seen from above: a cup of fine twigs holding eight speckled eggs, inside a heap of sticks">
+    <figcaption>A magpie's nest, Sweden, 27 April 1907.</figcaption>
+  </figure>
+</header>
+
+<div class="docgrid">
+  <nav class="toc" aria-label="On this page"><ul>{{toc}}</ul></nav>
+  <article class="doc">{{doc}}</article>
+</div>
+
+<p class="credits">Pictures: magpie nests photographed in Sweden in 1907 and 1921, public domain, via
+<a href="https://digitaltmuseum.se/021015634622">DigitaltMuseum</a> and Europeana. Frontispiece of Ole Worm's
+<i>Museum Wormianum</i> (1655), Centre for Research Collections, University of Edinburgh, via
+<a href="https://commons.wikimedia.org/w/index.php?curid=47041991">Wikimedia Commons</a>,
+<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, cropped.</p>
+
+<script>
+  document.documentElement.classList.add("js");
+  // copy buttons on code blocks
+  for (const pre of document.querySelectorAll(".doc pre")) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "copy"; b.textContent = "Copy";
+    b.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(pre.querySelector("code")?.innerText ?? pre.innerText);
+      b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1500);
+    });
+    pre.append(b);
+  }
+  // entrances, once per element
+  const seen = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
+  }, { rootMargin: "0px 0px -10% 0px" });
+  for (const s of document.querySelectorAll(".doc section, .doc figure.plate")) {
+    [...s.children].slice(0, 4).forEach((el, i) => { el.classList.add("rise"); el.style.setProperty("--i", i); seen.observe(el); });
+  }
+  // the contents follow the reader
+  const links = new Map([...document.querySelectorAll(".toc a")].map((a) => [a.hash.slice(1), a]));
+  const spy = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) {
+      for (const a of links.values()) a.removeAttribute("aria-current");
+      links.get(e.target.id)?.setAttribute("aria-current", "true");
+    }
+  }, { rootMargin: "-20% 0px -70% 0px" });
+  for (const id of links.keys()) { const h = document.getElementById(id); if (h) spy.observe(h); }
+</script>

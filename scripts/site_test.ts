@@ -31,3 +31,11 @@ Deno.test("build writes the landing page, docs and assets", async () => {
   await Deno.stat(join(out, "assets/banner.svg"));
   await Deno.stat(join(out, ".nojekyll"));
 });
+
+Deno.test("docs keep $-patterns literal, underscores and repeated headings like GitHub", async () => {
+  const html = docsHtml("## a_b\n\n## Setup\n\n## Setup\n\nRun `echo $'a\\tb'` and \"$&\".\n");
+  assert(html.includes('id="a_b"') && html.includes('id="setup"') && html.includes('id="setup-1"'), html);
+  const out = await Deno.makeTempDir();
+  await build(out);
+  assert(!(await Deno.readTextFile(join(out, "docs.html"))).includes("{{content}}"));
+});
