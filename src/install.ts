@@ -1,5 +1,5 @@
-import { copy } from "@std/fs";
-import { dirname, fromFileUrl, join } from "@std/path";
+import { copy, exists } from "@std/fs";
+import { basename, DELIMITER, dirname, fromFileUrl, join } from "@std/path";
 import type { Env } from "./hub.ts";
 import type { HubConfig } from "./hubconfig.ts";
 import type { Runner } from "./sources/types.ts";
@@ -179,4 +179,25 @@ export async function installScheduleCmd(
   }
   print(tail.trim().split("\n").slice(-3).join("\n") || "(no log yet)");
   return 0;
+}
+
+/** Is `magnest` on PATH? If not, the one line that puts Deno's install dir there for the user's shell. */
+export async function pathCheck(env: Env): Promise<{ ok: boolean; msg: string }> {
+  for (const d of (env.PATH ?? "").split(DELIMITER).filter(Boolean)) {
+    const p = join(d, Deno.build.os === "windows" ? "magnest.cmd" : "magnest");
+    if (await exists(p)) return { ok: true, msg: p };
+  }
+  const home = env.HOME ?? "";
+  const dir = join(env.DENO_INSTALL_ROOT ?? join(home, ".deno"), "bin");
+  const shown = home && dir.startsWith(home + "/") ? "$HOME" + dir.slice(home.length) : dir;
+  const shell = basename(env.SHELL ?? "");
+  const fix = shell === "fish"
+    ? `fish_add_path ${shown}`
+    : `echo 'export PATH="${shown}:$PATH"' >> ${
+      shell === "bash" ? "~/.bashrc" : shell === "zsh" ? "~/.zshrc" : "<your shell profile>"
+    }`;
+  return {
+    ok: false,
+    msg: `not on PATH (deno installs it in ${dir}); run: ${fix}, then open a new terminal`,
+  };
 }

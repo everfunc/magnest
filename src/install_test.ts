@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { installSkills, launchdPlist, scheduleLabel, systemdUnits } from "./install.ts";
+import { installSkills, launchdPlist, pathCheck, scheduleLabel, systemdUnits } from "./install.ts";
 import type { HubConfig } from "./hubconfig.ts";
 
 async function repoWithSkills() {
@@ -106,4 +106,29 @@ Deno.test("systemd units run collect for the hub", () => {
   assert(service.includes("ExecStart=/bin/deno run -A /r/main.ts collect"));
   assert(timer.includes("OnCalendar=*-*-* 09:00:00"));
   assert(timer.includes("Persistent=true"));
+});
+
+Deno.test("pathCheck finds magnest on PATH", async () => {
+  const bin = await Deno.makeTempDir();
+  await Deno.writeTextFile(join(bin, "magnest"), "#!/bin/sh\n");
+  const r = await pathCheck({ HOME: "/h", PATH: `/usr/bin:${bin}` });
+  assertEquals(r, { ok: true, msg: join(bin, "magnest") });
+});
+
+Deno.test("pathCheck says which line to add for the user's shell", async () => {
+  const home = await Deno.makeTempDir();
+  const zsh = await pathCheck({ HOME: home, PATH: "/usr/bin", SHELL: "/bin/zsh" });
+  assertEquals(zsh.ok, false);
+  assert(zsh.msg.includes(`echo 'export PATH="$HOME/.deno/bin:$PATH"' >> ~/.zshrc`), zsh.msg);
+  const bash = await pathCheck({ HOME: home, PATH: "/usr/bin", SHELL: "/usr/bin/bash" });
+  assert(bash.msg.includes(">> ~/.bashrc"), bash.msg);
+  const fish = await pathCheck({ HOME: home, PATH: "/usr/bin", SHELL: "/opt/homebrew/bin/fish" });
+  assert(fish.msg.includes("fish_add_path $HOME/.deno/bin"), fish.msg);
+  const root = await pathCheck({
+    HOME: home,
+    PATH: "/usr/bin",
+    SHELL: "/bin/zsh",
+    DENO_INSTALL_ROOT: "/opt/deno",
+  });
+  assert(root.msg.includes('export PATH="/opt/deno/bin:$PATH"'), root.msg);
 });
